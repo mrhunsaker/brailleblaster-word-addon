@@ -282,12 +282,29 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
             lua = root / "bbx-page-markers.lua"
             output = root / "page-markers.bbx"
             doc.save(source)
+            # Mirror DocxPageBreaks.markPageBreaks: Pandoc drops native w:br
+            # elements, so the importer first replaces them with this marker.
+            import re
+            import zipfile
+            marked_source = root / "page-markers-preprocessed.docx"
+            with zipfile.ZipFile(source, "r") as original_docx, zipfile.ZipFile(marked_source, "w") as marked_docx:
+                for entry in original_docx.infolist():
+                    data = original_docx.read(entry.filename)
+                    if entry.filename == "word/document.xml":
+                        xml = data.decode("utf-8")
+                        xml = re.sub(
+                            r'<w:br\\b[^>]*\\bw:type="page"[^>]*/>',
+                            '<w:t>&#xE000;BBPAGEBREAK&#xE000;</w:t>',
+                            xml,
+                        )
+                        data = xml.encode("utf-8")
+                    marked_docx.writestr(entry, data)
             lua.write_text(patched, encoding="utf-8")
             result = subprocess.run(
                 [
                     "pandoc", "-f", "docx+styles+empty_paragraphs",
                     f"--lua-filter={page_break_filter}", f"--to={lua}",
-                    f"--output={output}", str(source),
+                    f"--output={output}", str(marked_source),
                 ],
                 check=True, capture_output=True, text=True,
             )
