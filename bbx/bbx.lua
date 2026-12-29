@@ -1,3 +1,6 @@
+-- Derived from aphtech/brailleblaster, commit 438c5dfbca274f9150196a5417b8286a4fbdb709.
+-- Modified for BANA style coverage and Word page-marker integration.
+-- SPDX-License-Identifier: GPL-3.0-only
 
 
 -- reusible log function for testing.
