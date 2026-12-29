@@ -223,6 +223,19 @@ class TableNormalizationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 normalize_package(source, source)
 
+
+    def test_invalid_grid_span_or_offsets_are_rejected(self):
+        namespace = qn("document")[1:].split("}")[0]
+        fixtures = (
+            f'<w:document xmlns:w="{namespace}"><w:body><w:tbl><w:tr><w:tc><w:tcPr><w:gridSpan w:val="0"/></w:tcPr><w:p/></w:tc></w:tr></w:tbl></w:body></w:document>',
+            f'<w:document xmlns:w="{namespace}"><w:body><w:tbl><w:tr><w:trPr><w:gridBefore w:val="-1"/></w:trPr></w:tr></w:tbl></w:body></w:document>',
+            f'<w:document xmlns:w="{namespace}"><w:body><w:tbl><w:tr><w:trPr><w:gridAfter w:val="bad"/></w:trPr></w:tr></w:tbl></w:body></w:document>',
+        )
+        for xml in fixtures:
+            with self.subTest(xml=xml):
+                with self.assertRaises(ValueError):
+                    normalize_xml(xml.encode("utf-8"), "word/document.xml")
+
     def test_nested_tables_are_rejected(self):
         xml = f"""<w:document xmlns:w="{qn('document')[1:].split('}')[0]}">
           <w:body><w:tbl><w:tr><w:tc><w:p/><w:tbl><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl></w:tc></w:tr></w:tbl></w:body></w:document>"""
