@@ -2,6 +2,7 @@ from __future__ import annotations
 import json
 import re
 import unittest
+from tools.generate_bbx_style_map import load_names, render
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +22,14 @@ class BbxBanaStyleMapTests(unittest.TestCase):
         self.assertTrue(set(names).issubset(mapping), sorted(set(names) - set(mapping)))
         self.assertEqual(mapping["Heading 1"], "Centered Heading")
         self.assertEqual(mapping["List 1"], "L1-3")
+
+    def test_generated_block_is_reproducible_from_catalog_and_aliases(self):
+        mapping = load_names(ROOT / "catalog/style-catalog.json",
+                             ROOT / "catalog/bana-styles.properties")
+        source = (ROOT / "bbx/bbx.lua").read_text(encoding="utf-8")
+        block = source.split(BEGIN, 1)[1].split(END, 1)[0]
+        expected = render(mapping).split(BEGIN, 1)[1].split(END, 1)[0]
+        self.assertEqual(block, expected)
 
     def test_writer_contains_safe_page_marker_mapping_and_generic_style_path(self):
         source = (ROOT / "bbx/bbx.lua").read_text(encoding="utf-8")
