@@ -68,7 +68,9 @@ nav:
       - Code of conduct: code-of-conduct.md
       - Changelog: changelog.md
       - BBX Lua integration contract: BBX_LUA_INTEGRATION.md
+      - BANA style coverage in BBX writer: bbx-style-coverage.md
       - Release readiness: release-readiness.md
+      - Automated Word releases: automated-word-releases.md
 
 extra:
   social:

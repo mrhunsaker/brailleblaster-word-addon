@@ -49,10 +49,12 @@ class RibbonAssetTests(unittest.TestCase):
                     pink = (244, 167, 200)
                     black = (0, 0, 0)
                     self.assertEqual(colors, {pink, black})
-                    # Every icon must have the same opaque pink canvas, including
-                    # all four corners; merely containing a pink pixel is insufficient.
-                    for point in ((0, 0), (95, 0), (0, 95), (95, 95), (90, 48)):
+                    # All four corners must be pink, and the solid pink canvas
+                    # must remain the dominant field behind the black line art.
+                    for point in ((0, 0), (95, 0), (0, 95), (95, 95)):
                         self.assertEqual(image.getpixel(point), pink, f"{path.name}: {point}")
+                    pink_pixels = sum(1 for pixel in image.getdata() if pixel == pink)
+                    self.assertGreater(pink_pixels, int(96 * 96 * 0.55), path.name)
 
     def test_source_bundle_contains_ribbon_vba_and_all_icons(self):
         with tempfile.TemporaryDirectory() as directory:
