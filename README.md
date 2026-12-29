@@ -1,2 +1,27 @@
-# brailleblaster-word-addon
-add on for word that will allow more efficient formatting in word, resulting in cleaner and more predictable imports
+# BrailleBlaster Word Add-in
+
+A Word authoring toolkit for creating DOCX documents that import predictably into BrailleBlaster through Pandoc 3 and the BrailleBlaster BBX filters.
+
+## Current implementation
+
+This branch establishes a Windows-first VBA/Ribbon foundation:
+
+- Exact BANA numeric paragraph-style catalog (26 styles).
+- Ribbon controls for numeric indent styles, pagination markers, table checks, and compatibility preflight.
+- Commands for inserting a real page break and marking the first paragraph after it.
+- Explicit print-page and reference-page markers in the document body.
+- Table and math preflight checks.
+
+The repository contains reviewable source files, not compiled `.dotm` or `.dotx` files. See [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for assembly instructions and limitations.
+
+## Compatibility contract
+
+DOCX is a constrained interchange format. Visual appearance alone is not sufficient: style names, page breaks, equations, and table structures must survive Pandoc's DOCX reader. Prefer explicit named styles and body markers over headers, footers, floating objects, or direct visual formatting.
+
+## Project status
+
+Initial implementation foundation. End-to-end behavior must be verified against the supported Pandoc 3 version and BrailleBlaster import pipeline before production use.
+
+## License
+
+Mozilla Public License 2.0. See [LICENSE](LICENSE).
