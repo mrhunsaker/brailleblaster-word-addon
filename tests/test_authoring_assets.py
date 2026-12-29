@@ -49,6 +49,20 @@ class AuthoringCatalogTests(unittest.TestCase):
         semantic_ids = {item.attrib["id"] for item in items if item.attrib["id"].startswith("sem_")}
         self.assertEqual(len(semantic_ids), len(catalog["semanticStyles"]))
 
+
+    def test_every_ribbon_callback_is_defined_in_vba(self):
+        ribbon = ET.parse(ROOT / "ribbon/customUI.xml").getroot()
+        vba = (ROOT / "vba/modules/RibbonCallbacks.bas").read_text(encoding="utf-8")
+        callbacks = set()
+        for node in ribbon.iter():
+            for attribute in ("onLoad", "onAction", "getEnabled", "getVisible"):
+                callback = node.attrib.get(attribute)
+                if callback:
+                    callbacks.add(callback)
+        defined = set(re.findall(r"^Public Sub (\\w+)\\(", vba, flags=re.MULTILINE))
+        self.assertTrue(callbacks)
+        self.assertTrue(callbacks.issubset(defined), callbacks - defined)
+
     def test_ribbon_style_callbacks_match_catalog_exactly(self):
         catalog = json.loads((ROOT / "catalog/style-catalog.json").read_text(encoding="utf-8"))
         vba = (ROOT / "vba/modules/RibbonCallbacks.bas").read_text(encoding="utf-8")
