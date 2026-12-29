@@ -1,6 +1,6 @@
 # BrailleBlaster Word Add-in
 
-[![Validate authoring assets](https://github.com/mrhunsaker/brailleblaster-word-addon/actions/workflows/validate.yml/badge.svg?branch=feature/authoring-addin-foundation)](https://github.com/mrhunsaker/brailleblaster-word-addon/actions/workflows/validate.yml)
+[![Validate authoring assets](https://github.com/mrhunsaker/brailleblaster-word-addon/actions/workflows/validate.yml/badge.svg)](https://github.com/mrhunsaker/brailleblaster-word-addon/actions/workflows/validate.yml)
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-blue.svg)](LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-Zensical%20%2B%20Catppuccin-cba6f7.svg)](docs/index.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Word-0078D4.svg?logo=microsoftword&logoColor=white)](docs/getting-started.md)
