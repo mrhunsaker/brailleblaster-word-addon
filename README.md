@@ -213,6 +213,12 @@ GitHub Actions checks the pinned catalog snapshot, executes the unit and DOCX/Pa
 
 A green CI run is not proof of live Word behavior, full BrailleBlaster post-processing, final braille pagination, or correct braille math translation. Those checks are required before production use.
 
+## Automated Word releases
+
+A version tag such as v1.0.0 invokes the Windows release workflow, which packages a .dotm authoring template and .docm starter document with the current RibbonX and an approved compiled VBA project. It also publishes the pink icon sidecar, a combined ZIP, a manifest, and SHA-256 checksums. The one-time WORD_VBA_PROJECT_B64 Actions secret must be populated from a VBA project tested in desktop Word; the workflow deliberately fails rather than fabricate a compiled project. See [Automated Word release artifacts](docs/automated-word-releases.md).
+
+The generated template is currently a macro-enabled shell, not a fully formatted BANA template. Full style formatting and live Word/BrailleBlaster validation remain explicit release gates.
+
 ## Known limitations
 
 - No compiled `.dotm` or `.dotx` is committed.
