@@ -17,4 +17,4 @@ python tools/generate_style_catalog.py \
   --output catalog/style-catalog.json
 ```
 
-The generator preserves exact DOCX style names, captures plain numeric styles, discovers prefixed numeric families from XML style names, and stores friendly names separately. It also retains the three add-in-specific paragraph styles. Do not regenerate from files taken from different upstream commits.
+The generator preserves exact DOCX style names, captures plain numeric styles, discovers prefixed numeric families from active XML style elements, and stores friendly names separately. XML comments are ignored, so disabled/commented-out style definitions are not exposed in the catalog. It also retains the three add-in-specific paragraph styles. Do not regenerate from files taken from different upstream commits.
