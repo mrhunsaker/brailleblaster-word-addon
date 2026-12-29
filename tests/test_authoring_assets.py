@@ -1,5 +1,6 @@
 import json
 import pathlib
+import re
 import subprocess
 import tempfile
 import unittest
@@ -41,6 +42,24 @@ class AuthoringCatalogTests(unittest.TestCase):
         self.assertEqual(family_ids, expected_family_ids)
         semantic_ids = {item.attrib["id"] for item in items if item.attrib["id"].startswith("sem_")}
         self.assertEqual(len(semantic_ids), len(catalog["semanticStyles"]))
+
+    def test_ribbon_style_callbacks_match_catalog_exactly(self):
+        catalog = json.loads((ROOT / "catalog/style-catalog.json").read_text(encoding="utf-8"))
+        vba = (ROOT / "vba/modules/RibbonCallbacks.bas").read_text(encoding="utf-8")
+        numeric_map = dict(re.findall(r'Case "(i\\d+)": BBIndentName = "([^"]+)"', vba))
+        expected_numeric_map = {
+            "i" + name.replace("-", ""): name
+            for name in catalog["numericIndentStyles"]
+        }
+        self.assertEqual(numeric_map, expected_numeric_map)
+        semantic_map = {
+            int(index): name
+            for index, name in re.findall(r'Case (\\d+): BBSemanticStyle = "([^"]+)"', vba)
+        }
+        self.assertEqual(
+            [semantic_map[index] for index in range(len(semantic_map))],
+            catalog["semanticStyles"],
+        )
 
     def test_explicit_page_marker_styles_are_declared(self):
         catalog = json.loads((ROOT / "catalog/style-catalog.json").read_text(encoding="utf-8"))
