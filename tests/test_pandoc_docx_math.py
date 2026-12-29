@@ -1,0 +1,91 @@
+"""Integration checks for Word OMML -> Pandoc Math AST conversion."""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+try:
+    from docx import Document
+    from lxml import etree
+except ImportError:  # pragma: no cover - CI installs python-docx
+    Document = None
+    etree = None
+
+
+MATH_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+
+
+def _run(tag: str, text: str):
+    run = etree.SubElement(tag, f"{{{MATH_NS}}}r")
+    node = etree.SubElement(run, f"{{{MATH_NS}}}t")
+    node.text = text
+
+
+def build_omml_fixture(path: Path) -> None:
+    doc = Document()
+    p = doc.add_paragraph("Fraction: ")
+    omath = etree.SubElement(p._p, f"{{{MATH_NS}}}oMath")
+    fraction = etree.SubElement(omath, f"{{{MATH_NS}}}f")
+    numerator = etree.SubElement(fraction, f"{{{MATH_NS}}}num")
+    _run(numerator, "1")
+    denominator = etree.SubElement(fraction, f"{{{MATH_NS}}}den")
+    _run(denominator, "2")
+
+    p = doc.add_paragraph("Square root: ")
+    omath = etree.SubElement(p._p, f"{{{MATH_NS}}}oMath")
+    radical = etree.SubElement(omath, f"{{{MATH_NS}}}rad")
+    etree.SubElement(radical, f"{{{MATH_NS}}}deg")
+    expression = etree.SubElement(radical, f"{{{MATH_NS}}}e")
+    _run(expression, "x")
+
+    p = doc.add_paragraph("Superscript: ")
+    omath = etree.SubElement(p._p, f"{{{MATH_NS}}}oMath")
+    sup = etree.SubElement(omath, f"{{{MATH_NS}}}sup")
+    base = etree.SubElement(sup, f"{{{MATH_NS}}}e")
+    _run(base, "x")
+    exponent = etree.SubElement(sup, f"{{{MATH_NS}}}sup")
+    _run(exponent, "2")
+    doc.save(path)
+
+
+@unittest.skipUnless(shutil.which("pandoc") and Document is not None and etree is not None,
+                     "Pandoc 3 and python-docx are required for OMML integration tests")
+class PandocOmmlTests(unittest.TestCase):
+    def test_fraction_radical_and_superscript_become_math_nodes(self):
+        version = subprocess.run(["pandoc", "--version"], check=True, capture_output=True, text=True).stdout
+        self.assertRegex(version.splitlines()[0], r"pandoc 3\\.")
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "omml-fixture.docx"
+            build_omml_fixture(source)
+            result = subprocess.run(
+                ["pandoc", "-f", "docx+styles+empty_paragraphs", "-t", "json", str(source)],
+                check=True, capture_output=True, text=True,
+            )
+            ast = json.loads(result.stdout)
+
+        math_nodes = []
+
+        def visit(value):
+            if isinstance(value, dict):
+                if value.get("t") == "Math":
+                    math_nodes.append(value["c"][1])
+                for child in value.values():
+                    visit(child)
+            elif isinstance(value, list):
+                for child in value:
+                    visit(child)
+
+        visit(ast)
+        self.assertEqual(len(math_nodes), 3, math_nodes)
+        self.assertIn(r"\\frac{1}{2}", math_nodes[0])
+        self.assertIn(r"\\sqrt{x}", math_nodes[1])
+        self.assertIn("^{2}", math_nodes[2])
+
+
+if __name__ == "__main__":
+    unittest.main()
