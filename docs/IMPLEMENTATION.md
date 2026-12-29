@@ -12,13 +12,15 @@ This first milestone uses a Windows-first Word VBA/Ribbon architecture. Source i
 
 Use `tools/generate_style_catalog.py` with the authoritative upstream BANA XML and properties file to regenerate the complete style catalog. The current catalog snapshot contains 26 plain numeric styles, 216 prefixed styles across the L, I, E, P, G, and T families, and 92 semantic styles. The Ribbon exposes the prefixed families and semantic styles through galleries; the 26 plain numeric styles remain in their dedicated dropdown. Exact custom style names are retained. The glossary-definition friendly-name properties do not correspond to a separate `GD` style family in the current XML snapshot.
 
-## Marker conventions (initial; downstream mapping required)
+## Marker conventions and importer compatibility
 
-- Style `BB Print Page Number`, literal text `[BB-PRINT-PAGE:12]`
-- Style `BB Reference Page Number`, literal text `[BB-REFERENCE-PAGE:xii]`
-- Style `BB Page Break First Paragraph` on the paragraph immediately following a real page break.
+- `BB Page Break First Paragraph` identifies the first paragraph after a native Word page break for authoring review. It is not itself an importer directive.
+- `BB Print Page Number` with literal text `[BB-PRINT-PAGE:12]` is a proposed authoring marker only.
+- `BB Reference Page Number` with literal text `[BB-REFERENCE-PAGE:xii]` is a proposed authoring marker only.
 
-The marker insertion command places a separate marker paragraph immediately before the current paragraph. Place the cursor in the first content paragraph on the relevant print page before invoking it. These markers distinguish print, reference, and Braille page numbering. The current BrailleBlaster Lua filter does not yet establish mappings for these custom styles. A Pandoc Lua filter/BBX mapping and round-trip fixtures are required before claiming successful import.
+The current BrailleBlaster DOCX importer already handles native Word page breaks: its `DocxPageBreaks` preprocessor replaces `w:br w:type="page"` and active `w:pageBreakBefore` properties with private-use marker text; `docx-page-break.lua` turns those markers into BBX page-break nodes; and `FixPageBreak` applies a new-page-before option to the next BBX block. Therefore, use real Word page breaks rather than relying on the custom paragraph style to trigger pagination. The style is retained as an authoring cue and can be used by preflight. The new CI test verifies that the authoring contract produces native `w:br` page-break OOXML and retains the named paragraph style; importer-side behavior is established by the upstream BrailleBlaster implementation and its own `PandocDocxPageBreakTest` suite.
+
+Print/reference markers are not yet mapped by the current importer to BBX page-number elements. Keep them as explicitly marked body paragraphs for review only; do not treat them as successfully imported page numbers. A future importer change and end-to-end round-trip fixtures are required. The marker insertion command places a separate marker paragraph immediately before the current paragraph. Place the cursor in the first content paragraph on the relevant print page before invoking it.
 
 ## Tables
 
@@ -38,7 +40,7 @@ Use Word's built-in equation editor to create native OMML equations. Do not use 
 
 ## Page breaks and page-number placement
 
-Use the Ribbon command with the cursor at the beginning of the paragraph that must start on the new page. It inserts a real Word page break, collapses the selection after the break, and applies `BB Page Break First Paragraph` to the following paragraph. Print/reference markers belong in the document body at the top of the corresponding print page, never solely in headers/footers. If a page starts with a page-number marker, it is the first page item; apply the continuation style to the first text paragraph after that marker. The add-in does not automatically convert or relocate Word `PAGE` fields from headers/footers: remove those fields and insert body markers with page values verified against the final paginated document. Recheck after edits because adding markers can change pagination.
+Use the Ribbon command with the cursor at the beginning of the paragraph that must start on the new page. It inserts a real Word page break and applies `BB Page Break First Paragraph` to the following paragraph. BrailleBlaster's existing DOCX importer recognizes native Word page breaks through its `DocxPageBreaks` preprocessing, Pandoc Lua filter, and `FixPageBreak` stage; the custom paragraph style is an authoring cue, not the mechanism that creates the page break. Print/reference markers belong in the document body at the top of the corresponding print page, never solely in headers/footers. If a page starts with a page-number marker, it is the first page item; apply the continuation style to the first text paragraph after that marker. The add-in does not automatically convert or relocate Word `PAGE` fields from headers/footers: remove those fields and insert body markers with page values verified against the final paginated document. Recheck after edits because adding markers can change pagination.
 
 ## Next work
 
