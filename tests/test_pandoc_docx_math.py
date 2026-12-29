@@ -57,7 +57,7 @@ def build_omml_fixture(path: Path) -> None:
 class PandocOmmlTests(unittest.TestCase):
     def test_fraction_radical_and_superscript_become_math_nodes(self):
         version = subprocess.run(["pandoc", "--version"], check=True, capture_output=True, text=True).stdout
-        self.assertRegex(version.splitlines()[0], r"pandoc 3\\.")
+        self.assertRegex(version.splitlines()[0], r"pandoc 3\.")
 
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "omml-fixture.docx"
@@ -82,8 +82,8 @@ class PandocOmmlTests(unittest.TestCase):
 
         visit(ast)
         self.assertEqual(len(math_nodes), 3, math_nodes)
-        self.assertIn(r"\\frac{1}{2}", math_nodes[0])
-        self.assertIn(r"\\sqrt{x}", math_nodes[1])
+        self.assertIn(r"\frac{1}{2}", math_nodes[0])
+        self.assertIn(r"\sqrt{x}", math_nodes[1])
         self.assertIn("^{2}", math_nodes[2])
 
 
