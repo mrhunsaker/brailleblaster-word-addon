@@ -20,6 +20,9 @@ class BbxBanaStyleMapTests(unittest.TestCase):
         names += list(catalog["semanticStyles"])
         self.assertEqual(len(names), 332)
         self.assertTrue(set(names).issubset(mapping), sorted(set(names) - set(mapping)))
+        self.assertEqual(len(mapping), 515)  # 332 canonical names plus 183 Word aliases
+        self.assertEqual(mapping["Span"], "Span")
+        self.assertEqual(mapping["none"], "none")
         self.assertEqual(mapping["Heading 1"], "Centered Heading")
         self.assertEqual(mapping["List 1"], "L1-3")
 
