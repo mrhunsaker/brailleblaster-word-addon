@@ -1,7 +1,7 @@
 # BrailleBlaster Word Add-in
 
 [![Validate authoring assets](https://github.com/mrhunsaker/brailleblaster-word-addon/actions/workflows/validate.yml/badge.svg)](https://github.com/mrhunsaker/brailleblaster-word-addon/actions/workflows/validate.yml)
-[![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-Zensical%20%2B%20Catppuccin-cba6f7.svg)](docs/index.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Word-0078D4.svg?logo=microsoftword&logoColor=white)](docs/getting-started.md)
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
@@ -213,6 +213,8 @@ Start at [docs/index.md](docs/index.md). The docs include setup, authoring workf
 
 ## Testing and CI
 
+For a printable, hands-on validation procedure covering desktop Word, Ribbon callbacks, BANA styles, page breaks, page markers, tables, math, Pandoc, and the personal BrailleBlaster build, use [TESTING-CHECKLIST.md](TESTING-CHECKLIST.md) in the repository root.
+
 Run locally:
 
 ```sh
@@ -266,4 +268,4 @@ Report security issues privately; do not publish exploit details or confidential
 
 ## License
 
-Most original project code is provided under the [Mozilla Public License 2.0](LICENSE). The maintained BBX writer and copied BANA Word-friendly alias properties are derived from aphtech/brailleblaster at commit 438c5dfbca274f9150196a5417b8286a4fbdb709 and remain under GPL-3.0-only; see [the accompanying GPL license](bbx/LICENSE.GPL-3.0.txt). These files are separately licensed components and are not relicensed by the repository's root MPL-2.0 license. Other third-party dependencies and upstream resources remain subject to their own licenses and notices.
+The repository is licensed under the [GNU General Public License v3.0](LICENSE). The maintained BBX writer and copied BANA style properties retain their upstream GPL-3.0-only notices and attribution. Third-party dependencies and assets remain subject to their own licenses and notices.
