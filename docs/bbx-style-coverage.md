@@ -2,7 +2,7 @@
 
 ## Current mapping scope
 
-The maintained writer at ../bbx/bbx.lua is based on the pinned upstream BrailleBlaster writer at commit 438c5dfbca274f9150196a5417b8286a4fbdb709.
+The maintained writer at https://github.com/mrhunsaker/brailleblaster-word-addon/blob/main/bbx/bbx.lua is based on the pinned upstream BrailleBlaster writer at commit 438c5dfbca274f9150196a5417b8286a4fbdb709.
 
 It recognizes all 332 active BANA style names from the generated catalog:
 
@@ -15,7 +15,7 @@ It recognizes all 332 active BANA style names from the generated catalog:
 
 The writer also recognizes Word-friendly aliases defined in the pinned bana-styles.properties. For example, Heading 1 resolves to Centered Heading, and List 1 resolves to L1-3.
 
-The generic path adds utd:overrideStyle to the outer BBX BLOCK, CONTAINER, or INLINE node while preserving its bb:type. A default paragraph BLOCK is emitted as bb:type="STYLE". This is intended to preserve list/table/math structure rather than flatten it into ordinary text. The reserved DEFAULT and none names are deliberately treated as no-ops.
+The generic path adds utd:overrideStyle to the outer BBX BLOCK, CONTAINER, or INLINE node while preserving its bb:type. A default paragraph BLOCK is emitted as bb:type="STYLE". This is intended to preserve list/table/math structure rather than flatten it into ordinary text. The reserved DEFAULT, none, and Span names are deliberately treated as no-ops because they are base/inline definitions rather than ordinary paragraph-style overrides.
 
 ## What the map does not establish
 
