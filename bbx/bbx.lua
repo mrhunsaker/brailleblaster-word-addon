@@ -1302,7 +1302,113 @@ local function applyBanaStyle(s, customStyle)
 end
 
 local function pageNumberBlock(s, styleName)
-  local value = removeGenericTags(s)
+  -- Accept one plain paragraph only. Do not strip arbitrary inline markup and
+  -- then silently accept its text as a valid page label.
+  local value = string.match(s, '^%s*<BLOCK bb:type="DEFAULT">(.-)</BLOCK>%s*
+function Div(s, attr)
+    local customStyle = getCustomStyle(attr)
+    -- From docx-page-break.lua; FixPageBreak moves it onto the next block.
+    if customStyle == "BB Page Break" then
+      return '<bb:pageBreak />'
+    end
+    -- From docx-empty-paragraph.lua; MarkTableSpacers reads and removes it.
+    if customStyle == "BB Empty Paragraph" then
+      return '<bb:emptyParagraph />'
+    end
+
+    if customStyle == "BB Print Page Number"
+      or customStyle == "BB Reference Page Number" then
+      return pageNumberBlock(s, customStyle)
+    end
+    local indent = indentStyle(customStyle)
+    if indent ~= nil then
+      return (string.gsub(s, '<BLOCK bb:type="DEFAULT">',
+        '<BLOCK utd:overrideStyle="' .. indent .. '" bb:type="STYLE">'))
+    end
+    if isListParagraphStyle(customStyle) or isPlainListStyle(customStyle) then
+      local item = listItemText(s)
+      if string.len(string.gsub(item, '%s+', '')) == 0 then
+        return ''
+      end
+
+      -- A UEB capitals or typeform passage carries over consecutive "List
+      -- Paragraph" paragraphs (Duxbury carries capitals over them but not
+      -- over "List" ones); GenericBlockAction reads utd:passageRun.
+      local passageRun = ''
+      if isListParagraphStyle(customStyle) then
+        passageRun = ' utd:passageRun="true"'
+      end
+      return '<CONTAINER bb:type="LIST" bb:listType="NORMAL" bb:listLevel="0">'
+        .. '<BLOCK bb:type="LIST_ITEM" bb:itemLevel="0"' .. passageRun .. '>' .. item .. '</BLOCK>'
+        .. '</CONTAINER>'
+    end
+
+    local banaStyled = applyBanaStyle(s, customStyle)
+    if banaStyled ~= nil then
+      return banaStyled
+    end
+
+  return s
+end
+
+function startsWith(s,p)
+    local itDoes = false
+    if nil ~= s and nil ~= p and string.len(s) > 0 then
+        local itDoes = string.sub(s,1,string.len(p)) == p
+    end
+    return itDoes
+end
+
+function removeGenericTags(item)
+    local t = item 
+    if nil == t then t = '' end
+    t = string.gsub(t,'<.->','')
+    if nil == t then t = '' end
+    return t
+end
+
+function removeTags(item)
+  local lists = {}
+  local pContainer = '<%s*CONTAINER%s+.->.+</CONTAINER>'
+  local pList      = '<LIST>'
+  for x in string.gmatch(item,pContainer) do
+       table.insert(lists,x)
+  end
+  local t = string.gsub(item,pContainer,pList)
+  t = string.gsub(t,'<BLOCK.->','')
+  t = string.gsub(t,'</BLOCK>','')
+  t = string.gsub(t,'<utd.->','')
+  for i,j in pairs(lists) do
+    local escapedJ = j:gsub('%%', '%%%%')  -- Escape any % characters in j
+    t = string.gsub(t, pList, escapedJ, 1)
+end
+return t
+end
+
+-- Double Quoted
+function DoubleQuoted(content)
+   return Str('"' .. content .. '"')
+end
+
+-- Single Quoted
+function SingleQuoted(content)
+   return Str("'" .. content .. "'")
+end
+
+-- The following code will produce runtime warnings when you haven't defined
+-- all of the functions you need for the custom writer, so it's useful
+-- to include when you're working on a writer.
+local meta = {}
+meta.__index =
+  function(_, key)
+    io.stderr:write(string.format("WARNING: Undefined function '%s'\n",key))
+    return function() return "" end
+  end
+setmetatable(_G, meta)
+)
+  if value == nil or string.find(value, "[<>]") then
+    error(styleName .. " must contain one plain print-page label")
+  end
   value = string.gsub(value, "^%s+", "")
   value = string.gsub(value, "%s+$", "")
   if value == "" or string.match(value, "^[A-Za-z0-9%.%-]+$") == nil then
