@@ -1,0 +1,819 @@
+{
+  "proposal": {
+    "name": "BrailleBlaster Word Authoring Add-in",
+    "version": "1.1",
+    "status": "conceptual design; not an implementation specification",
+    "objective": "Provide a Word template and ribbon add-in that author DOCX files using paragraph and character styles that BrailleBlaster's Pandoc 3 import pipeline can recognize.",
+    "design_principles": [
+      "Use exact custom style names where bbx.lua or BANA.styleDefs.xml expects them.",
+      "Prefer native DOCX paragraph and character properties over visual-only direct formatting.",
+      "Separate semantic styles from numeric indentation styles and from list/TOC style families.",
+      "Treat Pandoc import behavior as the compatibility contract; do not promise preservation of features that the current filter drops or simplifies.",
+      "Keep the template usable without the add-in.",
+      "Treat DOCX as a constrained interchange format: authoring controls must prevent structures that the current Pandoc/BrailleBlaster pipeline cannot preserve reliably."
+    ]
+  },
+  "repository_basis": {
+    "repository": "https://github.com/mrhunsaker/brailleblaster",
+    "files": {
+      "lua_filter": "brailleblaster-core/src/main/dist/programData/pandoc/lua/bbx.lua",
+      "bana_style_definitions": "brailleblaster-core/src/main/dist/programData/utd/BANA.styleDefs.xml",
+      "bana_friendly_names": "brailleblaster-core/src/main/dist/programData/lang/bana-styles.properties",
+      "pandoc_loader": "brailleblaster-core/src/main/java/org/brailleblaster/archiver2/PandocArchiverLoader.kt",
+      "page_break_preprocessor": "brailleblaster-core/src/main/java/org/brailleblaster/pandoc/DocxPageBreaks.kt",
+      "page_break_lua_filter": "brailleblaster-core/src/main/dist/programData/pandoc/lua/docx-page-break.lua",
+      "page_break_fixer": "brailleblaster-core/src/main/java/org/brailleblaster/pandoc/FixPageBreak.kt"
+    },
+    "observed_import_command_shape": [
+      "Pandoc reader: docx+styles+empty_paragraphs",
+      "DOCX Lua filters: docx-empty-paragraph.lua and docx-page-break.lua",
+      "Writer: bbx.lua",
+      "Post-processing includes FixPageBreak, FixMathML, MarkTableSpacers, FixNestedList, FixTableSpacing, and FixImage"
+    ],
+    "observed_mapping_notes": [
+      "bbx.lua reads Word custom-style attributes from Pandoc attributes.",
+      "Plain numeric indent names are recognized only when they satisfy the Lua numeric constraints and are emitted as BBX style overrides.",
+      "Bold, italics, and underline have explicit emphasis mappings.",
+      "Strikeout is currently returned as plain text; subscript and superscript are simplified by the current Lua filter.",
+      "Page breaks use a dedicated marker/preprocessing/filter/fixer path."
+    ]
+  },
+  "deliverables": {
+    "template": {
+      "suggested_filename": "BrailleBlaster.dotx",
+      "format": "DOTX",
+      "purpose": "Provides all paragraph and character styles, default document settings, and starter content.",
+      "includes": [
+        "Exact numeric indent paragraph styles",
+        "Semantic BANA styles",
+        "List and table-of-contents styles",
+        "Character styles and emphasis presets",
+        "Starter document with examples and style instructions"
+      ]
+    },
+    "addin": {
+      "suggested_filename": "BrailleBlasterAuthoring.dotm",
+      "format": "DOTM",
+      "purpose": "Provides the custom Ribbon, style application commands, validation, and page-number/page-break helpers.",
+      "implementation_options": [
+        "VBA Ribbon XML for a Windows-first proof of concept",
+        "Office JavaScript add-in for cross-platform deployment, subject to Word API capability checks",
+        "A later migration path to a centrally deployed Office add-in"
+      ]
+    },
+    "support_files": [
+      "style-catalog.json generated from BANA.styleDefs.xml",
+      "ribbon-controls.json or equivalent command metadata",
+      "compatibility-report schema",
+      "sample DOCX documents and expected BBX/BRF regression outputs"
+    ]
+  },
+  "styles": {
+    "numeric_indent_styles": {
+      "description": "Exact plain numeric Word custom-style names from BANA.styleDefs.xml; these are paragraph styles, not list or TOC styles.",
+      "naming_semantics": {
+        "pattern": "firstLineCell-runoverCell",
+        "first_number": "Braille cell for the first line",
+        "second_number": "Braille cell for subsequent runover lines",
+        "units": "BANA XML indentation values are represented in two-unit increments per braille cell."
+      },
+      "names": [
+        "1-1",
+        "1-3",
+        "1-5",
+        "1-7",
+        "1-9",
+        "1-11",
+        "3-1",
+        "3-3",
+        "3-5",
+        "3-7",
+        "3-9",
+        "3-11",
+        "5-3",
+        "5-5",
+        "5-7",
+        "5-9",
+        "5-11",
+        "7-5",
+        "7-7",
+        "7-9",
+        "7-11",
+        "9-7",
+        "9-9",
+        "9-11",
+        "11-9",
+        "11-11"
+      ],
+      "validation_constraints_from_bbx_lua": {
+        "both_values_odd": true,
+        "maximum_first_line_cell": 11,
+        "maximum_runover_cell": 11,
+        "runover_may_be_at_most_two_cells_left_of_first_line": true
+      },
+      "implementation_rule": "Generate styles from the XML catalog. Do not generate every mathematically possible pair; only include names actually defined in the BANA XML."
+    },
+    "semantic_paragraph_styles": [
+      "Body Text",
+      "Blocked Text",
+      "Blocked Text Skip",
+      "Displayed 3-5",
+      "Displayed Blocked Text",
+      "Displayed Body Text",
+      "Centered Heading",
+      "Cell 5 Heading",
+      "Cell 7 Heading",
+      "Caption",
+      "Description",
+      "Source Citation",
+      "Footnote",
+      "Transcriber's Note",
+      "Alphabetic Division",
+      "Guide Word",
+      "Box",
+      "Full Box",
+      "Color Box",
+      "Color Full Box",
+      "Glossary",
+      "Incidental Note with Heading",
+      "Incidental Note without Heading",
+      "Prose Play",
+      "Verse Play",
+      "Stage Directions 7-7",
+      "Stage Directions 9-7"
+    ],
+    "additional_style_families": {
+      "list": {
+        "prefix": "L",
+        "examples": [
+          "L1-3",
+          "L1-5",
+          "L3-5",
+          "L1-7",
+          "L3-7",
+          "L5-7"
+        ],
+        "scope": "List paragraph indentation levels",
+        "rule": "Keep L-prefixed names distinct from plain numeric paragraph indent names."
+      },
+      "table_of_contents": {
+        "prefix": "T",
+        "examples": [
+          "T1-3",
+          "T1-5",
+          "T3-5",
+          "T1-7",
+          "T3-7",
+          "T5-7"
+        ],
+        "scope": "TOC entry indentation levels",
+        "rule": "Keep T-prefixed names distinct from plain numeric paragraph indent names."
+      },
+      "properties_file_friendly_names": {
+        "source": "bana-styles.properties",
+        "purpose": "Optional user-facing ribbon labels; never replace the underlying custom style name."
+      }
+    },
+    "character_styles": [
+      {
+        "name": "BB Bold",
+        "word_format": "bold",
+        "import_expectation": "bbx.lua maps Strong to BOLD"
+      },
+      {
+        "name": "BB Italic",
+        "word_format": "italic",
+        "import_expectation": "bbx.lua maps Emph to ITALICS"
+      },
+      {
+        "name": "BB Bold Italic",
+        "word_format": "bold+italic",
+        "import_expectation": "bbx.lua combines overlapping bold and italic emphasis"
+      },
+      {
+        "name": "BB Underline",
+        "word_format": "underline",
+        "import_expectation": "bbx.lua maps Underline to UNDERLINE"
+      },
+      {
+        "name": "BB Superscript",
+        "word_format": "superscript",
+        "import_expectation": "Current filter simplifies superscript; mark as compatibility-limited"
+      },
+      {
+        "name": "BB Subscript",
+        "word_format": "subscript",
+        "import_expectation": "Current filter simplifies subscript; mark as compatibility-limited"
+      },
+      {
+        "name": "BB Code",
+        "word_format": "monospace or named character style",
+        "import_expectation": "Verify actual Pandoc conversion and BBX result before promising preservation"
+      }
+    ]
+  },
+  "ribbon": {
+    "tab_name": "BrailleBlaster",
+    "groups": [
+      {
+        "name": "Paragraph Indent",
+        "controls": [
+          {
+            "id": "indent_gallery",
+            "type": "gallery",
+            "label": "Braille Indent",
+            "items_source": "styles.numeric_indent_styles.names",
+            "action": "apply_exact_paragraph_style"
+          },
+          {
+            "id": "indent_recent",
+            "type": "dynamic_menu",
+            "label": "Recent Indents",
+            "action": "apply_recent_style"
+          },
+          {
+            "id": "clear_direct_formatting",
+            "type": "button",
+            "label": "Reset Paragraph",
+            "action": "reapply_current_named_style"
+          }
+        ]
+      },
+      {
+        "name": "BANA Paragraph Styles",
+        "controls": [
+          {
+            "id": "heading_gallery",
+            "type": "gallery",
+            "label": "Headings",
+            "action": "apply_named_paragraph_style"
+          },
+          {
+            "id": "body_gallery",
+            "type": "gallery",
+            "label": "Body and Display",
+            "action": "apply_named_paragraph_style"
+          },
+          {
+            "id": "lists_gallery",
+            "type": "gallery",
+            "label": "Lists",
+            "action": "apply_L_prefixed_style"
+          },
+          {
+            "id": "toc_gallery",
+            "type": "gallery",
+            "label": "Table of Contents",
+            "action": "apply_T_prefixed_style"
+          },
+          {
+            "id": "special_gallery",
+            "type": "gallery",
+            "label": "Special Content",
+            "action": "apply_named_paragraph_style"
+          }
+        ]
+      },
+      {
+        "name": "Emphasis",
+        "controls": [
+          {
+            "id": "bold",
+            "type": "toggle_button",
+            "label": "Bold",
+            "action": "toggle_bold"
+          },
+          {
+            "id": "italic",
+            "type": "toggle_button",
+            "label": "Italic",
+            "action": "toggle_italic"
+          },
+          {
+            "id": "bold_italic",
+            "type": "button",
+            "label": "Bold Italic",
+            "action": "apply_bold_italic"
+          },
+          {
+            "id": "underline",
+            "type": "toggle_button",
+            "label": "Underline",
+            "action": "toggle_underline"
+          },
+          {
+            "id": "superscript",
+            "type": "toggle_button",
+            "label": "Superscript",
+            "action": "toggle_superscript_with_warning"
+          },
+          {
+            "id": "subscript",
+            "type": "toggle_button",
+            "label": "Subscript",
+            "action": "toggle_subscript_with_warning"
+          }
+        ]
+      },
+      {
+        "name": "Pagination and References",
+        "controls": [
+          {
+            "id": "insert_page_break",
+            "type": "button",
+            "label": "Braille Page Break",
+            "action": "insert_manual_page_break"
+          },
+          {
+            "id": "page_break_before",
+            "type": "button",
+            "label": "Page Break Before",
+            "action": "toggle_page_break_before"
+          },
+          {
+            "id": "insert_print_page_field",
+            "type": "button",
+            "label": "Print Page Number",
+            "action": "insert_or_mark_print_page_number"
+          },
+          {
+            "id": "insert_reference_page",
+            "type": "button",
+            "label": "Reference Page",
+            "action": "insert_reference_page_marker"
+          },
+          {
+            "id": "insert_braille_page_field",
+            "type": "button",
+            "label": "Braille Page Number",
+            "action": "insert_braille_page_number_marker"
+          },
+          {
+            "id": "page_number_audit",
+            "type": "button",
+            "label": "Audit Page Numbers",
+            "action": "validate_page_number_fields"
+          }
+        ]
+      },
+      {
+        "name": "Tables and Objects",
+        "controls": [
+          {
+            "id": "table_style",
+            "type": "menu",
+            "label": "Table Style",
+            "action": "apply_supported_table_style"
+          },
+          {
+            "id": "insert_image",
+            "type": "button",
+            "label": "Insert Image",
+            "action": "insert_image_with_alt_text_prompt"
+          },
+          {
+            "id": "image_alt_audit",
+            "type": "button",
+            "label": "Check Image Descriptions",
+            "action": "audit_alt_text"
+          },
+          {
+            "id": "math_note",
+            "type": "button",
+            "label": "Math",
+            "action": "insert_supported_math_content"
+          }
+        ]
+      },
+      {
+        "name": "Import Readiness",
+        "controls": [
+          {
+            "id": "validate_document",
+            "type": "button",
+            "label": "Check BrailleBlaster Compatibility",
+            "action": "run_compatibility_audit"
+          },
+          {
+            "id": "show_style_name",
+            "type": "button",
+            "label": "Show Exact Style Name",
+            "action": "show_selected_paragraph_style_name"
+          },
+          {
+            "id": "export_docx",
+            "type": "button",
+            "label": "Save DOCX for BrailleBlaster",
+            "action": "save_as_docx_and_run_audit"
+          }
+        ]
+      }
+    ]
+  },
+  "pagination_and_page_numbers": {
+    "manual_page_breaks": {
+      "recommended_authoring": "Use Word's real manual page-break construct, not a blank paragraph or a sequence of empty lines.",
+      "current_import_support": "The repository has a dedicated DOCX preprocessing and Lua-filter path for page breaks, including pageBreakBefore.",
+      "expected_bbx_effect": "A new-pages-before option is applied to the next BBX block; consecutive breaks increment the number of pages.",
+      "test_cases": [
+        "break between paragraphs",
+        "break inside a paragraph",
+        "pageBreakBefore paragraph property",
+        "consecutive breaks",
+        "break before table",
+        "trailing break"
+      ],
+      "following_paragraph_rule": "The paragraph immediately following every manual page break must be explicitly identifiable as the first paragraph on the new page and must import as such.",
+      "authoring_convention": [
+        "Represent the break using a real Word page break, not repeated blank paragraphs, paragraph spacing, or a run of line breaks.",
+        "Apply a dedicated 'Page Break First Paragraph' paragraph style to the paragraph immediately after the break, or use an equally reliable explicit marker convention agreed with the Pandoc filter.",
+        "The marker/style must be preserved in DOCX styles and exposed to Pandoc; it must not depend solely on visual layout.",
+        "If the page begins with a print-page or reference-page marker, define that marker as the first page item and identify the following content paragraph as the first text paragraph."
+      ],
+      "pandoc_requirements": [
+        "Verify that the page-break preprocessor and docx-page-break.lua produce a page-break node/BBX pageBreak before the intended following paragraph.",
+        "Verify that the paragraph-after-break style is retained as an attribute or equivalent metadata through the Pandoc AST.",
+        "Ensure the BBX output and FixPageBreak processing associate the break with the following paragraph, not the preceding paragraph or an empty spacer.",
+        "Test page breaks before headings, ordinary paragraphs, list items, table rows, images, and equations."
+      ],
+      "acceptance_criteria": [
+        "Every manual page break is imported at the intended location.",
+        "The paragraph after the break is explicitly marked and is the first content paragraph on the new print page.",
+        "No blank-paragraph workaround is required."
+      ]
+    },
+    "print_page_numbers": {
+      "recommended_authoring": "Use a clearly named paragraph style and a documented marker convention for print-page transitions or labels.",
+      "caution": "Do not assume Word PAGE/NUMPAGES fields, headers, footers, or field results are preserved as usable BrailleBlaster print-page markers. Verify Pandoc's DOCX reader output and the downstream BBX behavior.",
+      "proposed_controls": [
+        "Insert Print Page Number marker",
+        "Mark print-page range",
+        "Audit print-page markers"
+      ],
+      "implementation_note": "The add-in may insert a visible text marker or a dedicated named paragraph style, but the exact representation must be validated in a DOCX-to-BBX round-trip before standardizing it.",
+      "placement_rule": "Print-page numbers must not remain in Word headers or footers. Each print-page number must be represented in the document body at the TOP of the corresponding print page.",
+      "authoring_convention": [
+        "Place a dedicated, named print-page-number marker paragraph as the first body element on the corresponding print page, before the page's ordinary content.",
+        "Use a distinct paragraph style and a machine-readable marker convention that the Pandoc DOCX reader and bbx.lua pipeline can recognize.",
+        "Do not use a Word PAGE field, header, footer, floating text box, or manually positioned object as the sole representation.",
+        "The marker must identify the print page number, not the Braille page number."
+      ],
+      "import_requirements": [
+        "Confirm that the marker paragraph survives DOCX-to-Pandoc conversion in document order.",
+        "Convert the marker to the corresponding BrailleBlaster print-page-number structure/marker through a documented Lua filter or BBX mapping.",
+        "Ensure the marker is attached to the correct print page and appears at the top of that page in the imported document.",
+        "Define behavior for unnumbered preliminary pages, Roman-numeral page numbers, section restarts, and duplicate or missing page numbers."
+      ],
+      "acceptance_criteria": [
+        "No print-page numbering is sourced exclusively from headers or footers.",
+        "Each print-page marker is the first relevant body item on its corresponding print page.",
+        "Print-page number values and page association survive import without being confused with Braille page numbers."
+      ]
+    },
+    "reference_page_numbers": {
+      "recommended_authoring": "Represent source/reference page numbers as explicit inline text or a dedicated named paragraph/character style, not as Word's automatically calculated page field.",
+      "caution": "Distinguish source page references from physical print page numbers and from Braille page numbers.",
+      "proposed_controls": [
+        "Insert Reference Page",
+        "Insert Page Range",
+        "Mark Page Reference"
+      ],
+      "implementation_note": "Agree a marker syntax and confirm it survives Pandoc and is interpreted correctly by BrailleBlaster before implementation.",
+      "placement_rule": "Reference-page numbers must be explicit, semantically distinct from print-page numbers and Braille page numbers, and must survive DOCX-to-Pandoc conversion.",
+      "authoring_convention": [
+        "Use a dedicated named style/marker for reference-page numbers.",
+        "Keep reference-page markers in the document body at the top of the corresponding reference page when they denote a page boundary.",
+        "Do not encode reference-page numbers only in headers, footers, Word fields, or visual positioning."
+      ],
+      "import_requirements": [
+        "Define a stable marker syntax and mapping to the BrailleBlaster/BBX representation before implementation.",
+        "Preserve the literal reference-page value, including letters, prefixes, Roman numerals, and section-specific sequences where applicable.",
+        "Test reference-page markers independently from print-page markers and Braille-generated page numbers."
+      ],
+      "acceptance_criteria": [
+        "Reference-page markers remain distinguishable from print-page and Braille page numbers.",
+        "The value and association with the correct page survive the import pipeline."
+      ]
+    },
+    "braille_page_numbers": {
+      "recommended_authoring": "Do not calculate final Braille page numbers in Word. Let BrailleBlaster's pagination and UTD formatting determine them.",
+      "proposed_controls": [
+        "Insert Braille Page Number instruction only if a supported BBX/UTD semantic exists",
+        "Audit page-number-related content"
+      ],
+      "caution": "Avoid inserting hard-coded Braille page numbers into source DOCX content."
+    }
+  },
+  "pandoc_compatibility_matrix": [
+    {
+      "feature": "Paragraph custom styles",
+      "priority": "critical",
+      "expected": "Supported for recognized custom-style names",
+      "notes": "Use exact names; test styles that are not explicitly handled by bbx.lua."
+    },
+    {
+      "feature": "Numeric indent styles",
+      "priority": "critical",
+      "expected": "Explicitly supported",
+      "notes": "26 exact names; generated BBX style override."
+    },
+    {
+      "feature": "Bold",
+      "priority": "high",
+      "expected": "Explicitly mapped",
+      "notes": "Pandoc Strong to BBX BOLD."
+    },
+    {
+      "feature": "Italic",
+      "priority": "high",
+      "expected": "Explicitly mapped",
+      "notes": "Pandoc Emph to BBX ITALICS."
+    },
+    {
+      "feature": "Underline",
+      "priority": "high",
+      "expected": "Explicitly mapped",
+      "notes": "Pandoc Underline to BBX UNDERLINE."
+    },
+    {
+      "feature": "Bold plus italic",
+      "priority": "high",
+      "expected": "Explicitly handled",
+      "notes": "Lua combines overlapping emphasis tags."
+    },
+    {
+      "feature": "Strikethrough",
+      "priority": "low",
+      "expected": "Not preserved by current bbx.lua",
+      "notes": "Filter currently returns plain text."
+    },
+    {
+      "feature": "Subscript and superscript",
+      "priority": "medium",
+      "expected": "Limited",
+      "notes": "Current filter converts to simple prefix notation; validate before use."
+    },
+    {
+      "feature": "Lists",
+      "priority": "high",
+      "expected": "Supported with caveats",
+      "notes": "List styles and nested-list fixer behavior should be regression-tested."
+    },
+    {
+      "feature": "Tables",
+      "priority": "high",
+      "expected": "Supported with post-processing",
+      "notes": "Test table styles, spacing, and page-break behavior."
+    },
+    {
+      "feature": "Images",
+      "priority": "high",
+      "expected": "Supported with post-processing",
+      "notes": "Require alt text and test image fixer."
+    },
+    {
+      "feature": "Page breaks",
+      "priority": "critical",
+      "expected": "Dedicated import path",
+      "notes": "Use real DOCX page breaks; test all break placements."
+    },
+    {
+      "feature": "Headers and footers",
+      "priority": "medium",
+      "expected": "Unverified for intended semantics",
+      "notes": "Do not use as the only carrier for print/reference page metadata."
+    },
+    {
+      "feature": "Word page-number fields",
+      "priority": "medium",
+      "expected": "Unverified",
+      "notes": "Test field codes and cached results; do not assume they become BBX page markers."
+    },
+    {
+      "feature": "Math",
+      "priority": "medium",
+      "expected": "MathML conversion path",
+      "notes": "Test inline and display math separately."
+    },
+    {
+      "feature": "Footnotes",
+      "priority": "medium",
+      "expected": "Lua filter collects notes and emits a Footnotes section",
+      "notes": "Verify numbering and cross-reference semantics."
+    },
+    {
+      "feature": "Merged table cells",
+      "priority": "critical",
+      "expected": "Prohibited; unmerge before import",
+      "notes": "Normalize to a rectangular grid with no horizontal or vertical spans; preserve text and report ambiguous placement."
+    },
+    {
+      "feature": "Simple rectangular tables",
+      "priority": "critical",
+      "expected": "Required",
+      "notes": "No nested tables or irregular row widths; verify Pandoc Table representation and BrailleBlaster table behavior."
+    },
+    {
+      "feature": "Native Word math (OMML)",
+      "priority": "critical",
+      "expected": "Convert to Pandoc Math nodes",
+      "notes": "Use inline/display math correctly; test structural constructs and downstream MathML/fixer behavior."
+    },
+    {
+      "feature": "Print-page number markers",
+      "priority": "critical",
+      "expected": "Explicit body marker at top of each print page",
+      "notes": "Must be moved out of headers/footers; do not rely on PAGE fields or visual positioning."
+    },
+    {
+      "feature": "Reference-page number markers",
+      "priority": "critical",
+      "expected": "Explicit, distinct body marker",
+      "notes": "Keep separate from print-page and Braille page numbering; define and test a stable mapping."
+    },
+    {
+      "feature": "Paragraph following a page break",
+      "priority": "critical",
+      "expected": "Explicitly marked as first paragraph on new page",
+      "notes": "Use real page break plus dedicated paragraph style/metadata; verify ordering through page-break Lua and BBX fixers."
+    }
+  ],
+  "validation_and_testing": {
+    "pipeline": [
+      "Create a DOCX fixture using each template style.",
+      "Import the fixture through the same Pandoc command and filters used by BrailleBlaster.",
+      "Inspect generated BBX for expected style names, emphasis tags, page-break options, and structure.",
+      "Load the BBX in BrailleBlaster and generate BRF.",
+      "Compare resulting indentation and pagination with expected output."
+    ],
+    "required_test_groups": [
+      "All 26 numeric indent styles: first line and runover indentation",
+      "All semantic styles: exact custom-style name and expected BBX style resolution",
+      "L-prefixed list and T-prefixed TOC styles",
+      "Bold, italic, bold-italic, underline, subscript, superscript, and strikethrough behavior",
+      "Manual page breaks and pageBreakBefore",
+      "Print-page and reference-page marker round-trip",
+      "Tables, nested lists, images, alt text, math, and footnotes",
+      "Missing or renamed style behavior",
+      "Table normalization: horizontal and vertical merges, content preservation, rectangularity, nested-table rejection, and Pandoc span-free table AST.",
+      "Math: OMML equations covering inline/display, fractions, radicals, matrices, cases, scripts, accents, operators, Greek symbols, limits, integrals, and summations.",
+      "Print-page numbers: body placement at the top of each page; removal from headers/footers; section restarts and Roman-numeral sequences.",
+      "Reference-page numbers: distinct marker semantics, literal value preservation, and correct page association.",
+      "Page-break continuation: first paragraph after break, including heading/list/table/image/math starts and breaks adjacent to page-number markers."
+    ],
+    "acceptance_criteria": [
+      "Every numeric indent style imports with the expected first-line and runover cells.",
+      "No template style name is silently normalized or replaced with a different name.",
+      "Compatibility audit identifies unsupported or lossy formatting before export.",
+      "Page-break behavior matches the current BrailleBlaster importer.",
+      "Print-page and reference-page semantics are explicitly tested before being declared supported.",
+      "All tables are simple rectangular tables with all merged cells undone and no span metadata in Pandoc's imported table representation.",
+      "All supported math is native OMML in DOCX and converts to structurally valid Pandoc Math nodes with correct inline/display semantics.",
+      "Print-page numbers are body markers at the top of their corresponding print pages, not header/footer content.",
+      "Reference-page numbers are preserved as a distinct marker type and are not conflated with print or Braille page numbers.",
+      "The paragraph immediately after each page break is explicitly marked and imports as the first content paragraph on the new page."
+    ]
+  },
+  "implementation_phases": [
+    {
+      "phase": 1,
+      "name": "Style catalog and template",
+      "scope": "Extract BANA.styleDefs.xml into a machine-readable catalog; generate DOTX paragraph styles; verify all 26 numeric styles."
+    },
+    {
+      "phase": 2,
+      "name": "Ribbon MVP",
+      "scope": "Implement indent gallery, semantic style galleries, emphasis controls, and exact-style-name inspection."
+    },
+    {
+      "phase": 3,
+      "name": "Pagination and reference metadata",
+      "scope": "Implement manual page-break controls and prototype print/reference page markers; validate round-trip semantics."
+    },
+    {
+      "phase": 4,
+      "name": "Compatibility audit",
+      "scope": "Warn about unsupported emphasis, fields, unrecognized styles, missing alt text, and risky document structures."
+    },
+    {
+      "phase": 5,
+      "name": "Regression suite and deployment",
+      "scope": "Automate DOCX-to-BBX and BRF comparisons; package template and add-in for installation."
+    },
+    {
+      "phase": 6,
+      "name": "Strict document-structure enforcement",
+      "scope": "Implement table unmerge/normalization, OMML math validation, explicit print/reference page markers, and post-page-break paragraph semantics; add end-to-end Pandoc and BrailleBlaster regression fixtures before release."
+    }
+  ],
+  "open_design_decisions": [
+    "Whether the first implementation should be Windows-only VBA or a cross-platform Office JavaScript add-in.",
+    "Whether the template should expose all BANA styles in Word's full style gallery or only curated styles in the ribbon.",
+    "The exact source-document convention for print-page transitions and reference-page numbers.",
+    "Whether unsupported formatting should be stripped automatically or retained with a compatibility warning.",
+    "Whether list and TOC styles should be generated from the complete XML/properties catalog in the first release.",
+    "Agree on the exact machine-readable body-marker syntax and BBX mapping for print-page and reference-page numbers before implementation.",
+    "Decide whether a dedicated 'Page Break First Paragraph' style or an explicit paragraph attribute is the authoritative signal after a manual page break; validate which survives Pandoc DOCX reading most reliably.",
+    "Specify the content-preservation policy for unmerged cells when a merged cell spans multiple columns or rows; default proposal is to retain content in the top-left cell and leave the other cells empty, with user confirmation for ambiguous cases.",
+    "Define the supported OMML equation feature subset and expected handling/reporting for constructs that Pandoc 3 does not convert faithfully."
+  ],
+  "tables": {
+    "authoring_rule": "All tables must be simple, rectangular tables. No merged cells are permitted.",
+    "required_normalization": [
+      "Before import, detect every horizontal or vertical cell merge in each table.",
+      "Undo/unmerge every merged cell. Do not leave gridSpan, vMerge, or equivalent merged-cell structures in the DOCX.",
+      "Preserve the original content by placing it in the appropriate resulting unmerged cell; if a merged cell spans multiple cells, retain its content in the first/top-left cell and leave the remaining cells empty unless an explicit, user-approved redistribution rule applies.",
+      "Ensure every row has the same number of physical cells and that the table has a consistent rectangular grid.",
+      "Do not use nested tables, split/irregular grids, or layout tables as substitutes for page layout.",
+      "Use paragraph styles and cell-level text formatting only where the importer has been verified to preserve them."
+    ],
+    "addin_behavior": [
+      "Provide a 'Normalize Table' command that unmerges cells and converts the table to a simple rectangular grid.",
+      "Provide a preflight warning for merged cells, nested tables, inconsistent row widths, and unsupported table features.",
+      "Do not silently discard text during normalization; report any ambiguous content placement and require author confirmation."
+    ],
+    "pandoc_requirements": [
+      "The resulting DOCX must be represented as a simple Pandoc Table with no spans or merged-cell semantics.",
+      "Regression-test tables containing headings, blank cells, lists or paragraphs in cells, and page breaks near tables.",
+      "Verify table spacing and BrailleBlaster table handling after the existing post-processing pipeline."
+    ],
+    "acceptance_criteria": [
+      "No merged cells remain in an exported authoring DOCX.",
+      "Every table is rectangular and each row has the same cell count.",
+      "All original cell text is preserved and ambiguous redistribution is surfaced to the author.",
+      "Pandoc imports each table without row-span or column-span metadata."
+    ]
+  },
+  "math": {
+    "authoring_rule": "Math must be authored as actual Word mathematical content (OMML), not as screenshots, drawings, Unicode approximations, or visually arranged text.",
+    "supported_representation": {
+      "source": "Microsoft Word Office Math Markup Language (OMML) equations in DOCX.",
+      "pandoc_target": "Pandoc Math nodes, using inline math for in-paragraph expressions and display math for standalone equations.",
+      "notation": "Use Pandoc-compatible LaTeX math syntax as the canonical interchange representation after DOCX conversion.",
+      "equation_labels": "Do not rely on manually typed equation numbers for semantic numbering; keep labels separate and verify whether the chosen workflow preserves them."
+    },
+    "authoring_constraints": [
+      "Use Word's built-in equation editor to create equations.",
+      "Do not insert equations as images, SmartArt, text boxes, or floating drawing objects.",
+      "Do not simulate fractions, radicals, matrices, superscripts, subscripts, or alignment with spaces and ordinary text.",
+      "Use standard mathematical structures and symbols that Pandoc's DOCX reader can convert.",
+      "Keep equations inline only when they belong within a sentence; use display equations for standalone expressions.",
+      "Avoid unsupported custom equation fonts and macros unless a round-trip test proves they survive."
+    ],
+    "pandoc_requirements": [
+      "Verify that OMML is recognized by Pandoc 3 and converted to Math nodes.",
+      "Check inline/display distinction, grouping, operators, fractions, roots, matrices, cases, accents, limits, integrals, summations, Greek letters, and subscript/superscript nesting.",
+      "Check that the MathML conversion/fixer path in the BrailleBlaster import pipeline receives structurally valid math.",
+      "Record any unsupported constructs and flag them in the Word add-in preflight report rather than silently flattening them."
+    ],
+    "addin_behavior": [
+      "Add Insert Inline Equation and Insert Display Equation guidance/actions.",
+      "Add a Math Compatibility Check that flags equation objects that are images, floating objects, or otherwise not recognized as native Word equations.",
+      "Add a test/export report showing whether each equation converted to a Pandoc Math node."
+    ],
+    "acceptance_criteria": [
+      "Every supported equation converts to a Pandoc Math node with the correct inline or display type.",
+      "The mathematical structure and reading order are preserved through Pandoc and the BrailleBlaster import path.",
+      "No equation is silently converted to an image or plain-text approximation.",
+      "Unsupported equation constructs are identified with actionable warnings."
+    ]
+  },
+  "required_workstreams": [
+    {
+      "id": "WS1",
+      "name": "Exact BANA numeric and semantic style support",
+      "scope": "Generate the complete style catalog from the repository's BANA style definition and friendly-name files; preserve exact custom style names and all 26 numeric indent styles.",
+      "done_when": "Every required style is present in the template, selectable from the ribbon, and verified through DOCX-to-Pandoc-to-BBX import."
+    },
+    {
+      "id": "WS2",
+      "name": "Simple-table enforcement",
+      "scope": "Unmerge all cells and normalize every table to a rectangular, non-nested simple table; preserve text and report ambiguous redistribution.",
+      "done_when": "The DOCX contains no merged cells or row/column spans and Pandoc imports each table as a simple table."
+    },
+    {
+      "id": "WS3",
+      "name": "Rigorous mathematical authoring",
+      "scope": "Require native Word OMML equations and verify their conversion to Pandoc inline/display Math nodes and downstream math representation.",
+      "done_when": "Supported equation structures survive import without image conversion or loss of mathematical structure."
+    },
+    {
+      "id": "WS4",
+      "name": "Print-page number placement",
+      "scope": "Move print-page numbering out of headers and footers into explicit body markers at the top of each corresponding print page.",
+      "done_when": "Each print-page marker is in body order at the top of its page and is mapped to the correct BrailleBlaster print-page structure."
+    },
+    {
+      "id": "WS5",
+      "name": "Reference-page number preservation",
+      "scope": "Define a separate explicit marker and mapping for reference-page numbers, distinct from print and Braille page numbers.",
+      "done_when": "Reference values and page associations survive import with their numbering system intact."
+    },
+    {
+      "id": "WS6",
+      "name": "Page-break continuation semantics",
+      "scope": "Use real Word page breaks and explicitly identify the paragraph following each break so Pandoc and BrailleBlaster associate it with the new page.",
+      "done_when": "The page break precedes the intended first paragraph on the new page in the imported BBX structure."
+    }
+  ]
+}
