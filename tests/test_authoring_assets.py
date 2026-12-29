@@ -40,7 +40,7 @@ class AuthoringCatalogTests(unittest.TestCase):
         }
         self.assertEqual(family_ids, expected_family_ids)
         semantic_ids = {item.attrib["id"] for item in items if item.attrib["id"].startswith("sem_")}
-        self.assertEqual(len(semantic_ids), len(catalog["semanticStyles"])))
+        self.assertEqual(len(semantic_ids), len(catalog["semanticStyles"]))
 
     def test_explicit_page_marker_styles_are_declared(self):
         catalog = json.loads((ROOT / "catalog/style-catalog.json").read_text(encoding="utf-8"))
