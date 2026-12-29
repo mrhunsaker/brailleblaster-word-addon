@@ -61,6 +61,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.inputs.version || github.ref_name }}
           name: BrailleBlaster Word Add-in ${{ github.event.inputs.version || github.ref_name }}
           generate_release_notes: true
           files: |
