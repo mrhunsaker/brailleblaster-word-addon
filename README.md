@@ -6,11 +6,12 @@ A Word authoring toolkit for creating DOCX documents that import predictably int
 
 This branch establishes a Windows-first VBA/Ribbon foundation:
 
-- Exact BANA numeric paragraph-style catalog (26 styles).
+- Complete generated BANA paragraph-style catalog: 26 plain numeric styles, 216 prefixed styles across six families, and 92 semantic styles.
+- Ribbon galleries for all catalogued prefixed and semantic styles, in addition to the dedicated 26-style numeric dropdown.
 - Ribbon controls for numeric indent styles, pagination markers, table checks, and compatibility preflight.
 - Commands for inserting a real page break and marking the first paragraph after it.
 - Explicit print-page and reference-page markers in the document body.
-- Table and math preflight checks.
+- Table and math preflight checks, plus a Pandoc 3 OMML integration test for fractions, radicals, and superscripts.
 
 The repository contains reviewable source files, not compiled `.dotm` or `.dotx` files. See [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for assembly instructions and limitations.
 
