@@ -1268,7 +1268,7 @@ local BANA_STYLE_MAP = {
 -- into the UTD style override expected by the BBX importer.
 local function applyBanaStyle(s, customStyle)
   local canonical = BANA_STYLE_MAP[customStyle]
-  if canonical == nil or canonical == "DEFAULT" or canonical == "none" then
+  if canonical == nil or canonical == "DEFAULT" or canonical == "none" or canonical == "Span" then
     return nil
   end
 
