@@ -334,13 +334,13 @@
     </gallery>
     </group>
     <group id="bbPagination" label="Pagination and References">
-      <button id="bbBreak" label="Page Break + Mark Next Paragraph" size="large" onAction="BBInsertPageBreak"/>
-      <button id="bbPrint" label="Print Page Marker" onAction="BBInsertPrintPageMarker"/>
-      <button id="bbReference" label="Reference Page Marker" onAction="BBInsertReferencePageMarker"/>
+      <button id="bbBreak" label="Page Break + Mark Next Paragraph" size="large" onAction="BBInsertPageBreak" getImage="BBGetImage" screentip="Insert a real page break and mark the first paragraph after it."/>
+      <button id="bbPrint" label="Print Page Marker" size="large" onAction="BBInsertPrintPageMarker" getImage="BBGetImage" screentip="Insert the print page label in the document body."/>
+      <button id="bbReference" label="Reference Page Marker" size="large" onAction="BBInsertReferencePageMarker" getImage="BBGetImage" screentip="Insert the reference print-page label in the document body."/>
     </group>
     <group id="bbChecks" label="Document Checks">
-      <button id="bbTables" label="Check Tables" onAction="BBCheckTables"/>
-      <button id="bbPreflight" label="Compatibility Preflight" size="large" onAction="BBPreflight"/>
+      <button id="bbTables" label="Check Tables" size="large" onAction="BBCheckTables" getImage="BBGetImage" screentip="Audit tables for structures that need normalization."/>
+      <button id="bbPreflight" label="Compatibility Preflight" size="large" onAction="BBPreflight" getImage="BBGetImage" screentip="Check document features before Pandoc and BrailleBlaster import."/>
     </group>
   </tab></tabs></ribbon>
 </customUI>
