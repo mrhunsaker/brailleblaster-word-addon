@@ -1,0 +1,61 @@
+name: Build and publish Word templates
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version label (for example, v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: word-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install build dependencies
+        run: python -m pip install --upgrade pip python-docx pillow
+      - name: Materialize approved VBA project
+        shell: pwsh
+        env:
+          WORD_VBA_PROJECT_B64: ${{ secrets.WORD_VBA_PROJECT_B64 }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WORD_VBA_PROJECT_B64)) {
+            throw "Repository secret WORD_VBA_PROJECT_B64 is required. Add the reviewed vbaProject.bin as base64 before tagging a release."
+          }
+          $bytes = [Convert]::FromBase64String($env:WORD_VBA_PROJECT_B64)
+          [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\vbaProject.bin", $bytes)
+      - name: Build and verify macro-enabled Word files
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ github.event.inputs.version || github.ref_name }}
+        run: |
+          python tools/build_word_release.py --vba-project "$env:RUNNER_TEMP\vbaProject.bin" --output dist --version "$env:RELEASE_VERSION"
+      - name: Run release package checks
+        run: python -m unittest discover -s tests -v
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: BrailleBlaster Word Add-in ${{ github.event.inputs.version || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/BrailleBlasterAuthoring.dotm
+            dist/BrailleBlasterStarter.docm
+            dist/BrailleBlasterRibbonIcons.zip
+            dist/BrailleBlasterWordRelease-${{ github.event.inputs.version || github.ref_name }}.zip
+            dist/release-manifest.json
+            dist/SHA256SUMS.txt
