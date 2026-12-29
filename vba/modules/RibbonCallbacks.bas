@@ -59,6 +59,10 @@ Public Sub BBInsertPageBreak(ByVal control As Object)
         MsgBox "Page breaks can only be inserted in the main document body.", vbExclamation, "BrailleBlaster"
         Exit Sub
     End If
+    If Selection.Information(wdWithInTable) Then
+        MsgBox "Insert a body paragraph before the table, then place the page break there.", vbExclamation, "BrailleBlaster"
+        Exit Sub
+    End If
     If Selection.Start <> Selection.Paragraphs(1).Range.Start Then
         MsgBox "Place the cursor at the beginning of the paragraph that must start on the new page.", vbExclamation, "BrailleBlaster"
         Exit Sub
@@ -94,6 +98,10 @@ Private Sub BBInsertPageMarker(ByVal styleName As String, ByVal markerKind As St
     On Error GoTo Failed
     If Selection.StoryType <> wdMainTextStory Then
         MsgBox "Print-page markers must be inserted in the main document body, not a header or footer.", vbExclamation, "BrailleBlaster"
+        Exit Sub
+    End If
+    If Selection.Information(wdWithInTable) Then
+        MsgBox "Insert a body paragraph before the table, then place the page marker there.", vbExclamation, "BrailleBlaster"
         Exit Sub
     End If
     Set markerStyle = ActiveDocument.Styles(styleName)
