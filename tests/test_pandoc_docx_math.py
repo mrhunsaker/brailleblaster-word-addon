@@ -304,6 +304,27 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
         self.assertNotIn("BB Reference Page Number", etree.tostring(tree, encoding="unicode"))
 
 
+    def test_page_marker_rejects_invalid_label_characters(self):
+        import os
+
+        writer_path = Path(os.environ["BBX_LUA_PATH"])
+        doc = Document()
+        style_name = "BB Print Page Number"
+        if style_name not in doc.styles:
+            doc.styles.add_style(style_name, 1)
+        paragraph = doc.add_paragraph("12/3")
+        paragraph.style = style_name
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "invalid-page-marker.docx"
+            doc.save(source)
+            result = subprocess.run(
+                ["pandoc", "-f", "docx+styles+empty_paragraphs",
+                 f"--to={writer_path}", str(source)],
+                capture_output=True, text=True,
+            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must contain one plain print-page label", result.stderr)
+
     def test_bana_prefixed_semantic_and_friendly_styles_emit_overrides(self):
         import os
         from lxml import etree
