@@ -34,6 +34,44 @@
     "11-11"
   ],
   "prefixedIndentFamilies": {
+    "L": [
+      "L1-3",
+      "L1-5",
+      "L1-7",
+      "L1-9",
+      "L1-11",
+      "L1-13",
+      "L1-15",
+      "L1-17",
+      "L3-5",
+      "L3-7",
+      "L3-9",
+      "L3-11",
+      "L3-13",
+      "L3-15",
+      "L3-17",
+      "L5-7",
+      "L5-9",
+      "L5-11",
+      "L5-13",
+      "L5-15",
+      "L5-17",
+      "L7-9",
+      "L7-11",
+      "L7-13",
+      "L7-15",
+      "L7-17",
+      "L9-11",
+      "L9-13",
+      "L9-15",
+      "L9-17",
+      "L11-13",
+      "L11-15",
+      "L11-17",
+      "L13-15",
+      "L13-17",
+      "L15-17"
+    ],
     "P": [
       "P1-3",
       "P1-5",
@@ -71,6 +109,82 @@
       "P13-15",
       "P13-17",
       "P15-17"
+    ],
+    "G": [
+      "G1-3",
+      "G1-5",
+      "G1-7",
+      "G1-9",
+      "G1-11",
+      "G1-13",
+      "G1-15",
+      "G1-17",
+      "G3-5",
+      "G3-7",
+      "G3-9",
+      "G3-11",
+      "G3-13",
+      "G3-15",
+      "G3-17",
+      "G5-7",
+      "G5-9",
+      "G5-11",
+      "G5-13",
+      "G5-15",
+      "G5-17",
+      "G7-9",
+      "G7-11",
+      "G7-13",
+      "G7-15",
+      "G7-17",
+      "G9-11",
+      "G9-13",
+      "G9-15",
+      "G9-17",
+      "G11-13",
+      "G11-15",
+      "G11-17",
+      "G13-15",
+      "G13-17",
+      "G15-17"
+    ],
+    "E": [
+      "E1-3",
+      "E1-5",
+      "E1-7",
+      "E1-9",
+      "E1-11",
+      "E1-13",
+      "E1-15",
+      "E1-17",
+      "E3-5",
+      "E3-7",
+      "E3-9",
+      "E3-11",
+      "E3-13",
+      "E3-15",
+      "E3-17",
+      "E5-7",
+      "E5-9",
+      "E5-11",
+      "E5-13",
+      "E5-15",
+      "E5-17",
+      "E7-9",
+      "E7-11",
+      "E7-13",
+      "E7-15",
+      "E7-17",
+      "E9-11",
+      "E9-13",
+      "E9-15",
+      "E9-17",
+      "E11-13",
+      "E11-15",
+      "E11-17",
+      "E13-15",
+      "E13-17",
+      "E15-17"
     ],
     "I": [
       "I1-3",
@@ -188,6 +302,7 @@
     "Volume End",
     "Volume",
     "Base Play",
+    "Prose Play",
     "Blocked Text",
     "Blocked Text Skip",
     "Body Text",
@@ -197,22 +312,39 @@
     "Displayed Body Text",
     "Caption",
     "Description",
+    "Centered Heading",
+    "Cell 5 Heading",
+    "Cell 7 Heading",
     "List Tag",
     "Poetic Stanza",
+    "Directions",
+    "Directions 7-5",
     "Incidental Note with Heading",
     "Incidental Note without Heading",
     "Footnote",
+    "Prose Play 1-3",
+    "Prose Play 5-3",
     "Stage Directions Prose 5-5",
     "Stage Directions Prose 7-5",
     "Stage Directions 7-7",
     "Stage Directions 9-7",
+    "Verse Play 1-5",
+    "Verse Play 3-5",
+    "TOC Centered Heading",
+    "TOC Centered Heading NB",
+    "TOC Cell 5 Heading",
+    "TOC Cell 7 Heading",
     "TOC Page",
     "Volume TOC",
     "TOC Volume Split",
     "TOC",
     "Alphabetic Division",
     "Attribution",
+    "Box",
+    "Color Box",
     "Source Citation",
+    "Full Box",
+    "Color Full Box",
     "Guide Word",
     "Line Number",
     "Note Separation Line",
@@ -590,6 +722,7 @@
     "Base Play": {
       "linesBefore": "2"
     },
+    "Prose Play": {},
     "Blocked Text": {
       "indent": "0",
       "firstLineIndent": "0",
@@ -640,9 +773,159 @@
       "firstLineIndent": "6",
       "linesBefore": "1"
     },
+    "Centered Heading": {
+      "linesAfter": "2",
+      "position": "END"
+    },
+    "Cell 5 Heading": {},
+    "Cell 7 Heading": {},
     "List Tag": {
       "linesBefore": "2",
       "linesAfter": "2"
+    },
+    "L1-3": {
+      "indent": "2",
+      "firstLineIndent": "0"
+    },
+    "L1-5": {
+      "indent": "4",
+      "firstLineIndent": "0"
+    },
+    "L3-5": {
+      "indent": "4",
+      "firstLineIndent": "2"
+    },
+    "L1-7": {
+      "indent": "6",
+      "firstLineIndent": "0"
+    },
+    "L3-7": {
+      "indent": "6",
+      "firstLineIndent": "2"
+    },
+    "L5-7": {
+      "indent": "6",
+      "firstLineIndent": "4"
+    },
+    "L1-9": {
+      "indent": "8",
+      "firstLineIndent": "0"
+    },
+    "L3-9": {
+      "indent": "8",
+      "firstLineIndent": "2"
+    },
+    "L5-9": {
+      "indent": "8",
+      "firstLineIndent": "4"
+    },
+    "L7-9": {
+      "indent": "8",
+      "firstLineIndent": "6"
+    },
+    "L1-11": {
+      "indent": "10",
+      "firstLineIndent": "0"
+    },
+    "L3-11": {
+      "indent": "10",
+      "firstLineIndent": "2"
+    },
+    "L5-11": {
+      "indent": "10",
+      "firstLineIndent": "4"
+    },
+    "L7-11": {
+      "indent": "10",
+      "firstLineIndent": "6"
+    },
+    "L9-11": {
+      "indent": "10",
+      "firstLineIndent": "8"
+    },
+    "L1-13": {
+      "indent": "12",
+      "firstLineIndent": "0"
+    },
+    "L3-13": {
+      "indent": "12",
+      "firstLineIndent": "2"
+    },
+    "L5-13": {
+      "indent": "12",
+      "firstLineIndent": "4"
+    },
+    "L7-13": {
+      "indent": "12",
+      "firstLineIndent": "6"
+    },
+    "L9-13": {
+      "indent": "12",
+      "firstLineIndent": "8"
+    },
+    "L11-13": {
+      "indent": "12",
+      "firstLineIndent": "10"
+    },
+    "L1-15": {
+      "indent": "14",
+      "firstLineIndent": "0"
+    },
+    "L3-15": {
+      "indent": "14",
+      "firstLineIndent": "2"
+    },
+    "L5-15": {
+      "indent": "14",
+      "firstLineIndent": "4"
+    },
+    "L7-15": {
+      "indent": "14",
+      "firstLineIndent": "6"
+    },
+    "L9-15": {
+      "indent": "14",
+      "firstLineIndent": "8"
+    },
+    "L11-15": {
+      "indent": "14",
+      "firstLineIndent": "10"
+    },
+    "L13-15": {
+      "indent": "14",
+      "firstLineIndent": "12"
+    },
+    "L1-17": {
+      "indent": "16",
+      "firstLineIndent": "0"
+    },
+    "L3-17": {
+      "indent": "16",
+      "firstLineIndent": "2"
+    },
+    "L5-17": {
+      "indent": "16",
+      "firstLineIndent": "4"
+    },
+    "L7-17": {
+      "indent": "16",
+      "firstLineIndent": "6"
+    },
+    "L9-17": {
+      "indent": "16",
+      "firstLineIndent": "8"
+    },
+    "L11-17": {
+      "indent": "16",
+      "firstLineIndent": "10"
+    },
+    "L13-17": {
+      "indent": "16",
+      "firstLineIndent": "12"
+    },
+    "L15-17": {
+      "indent": "16",
+      "firstLineIndent": "14"
     },
     "Poetic Stanza": {
       "linesBefore": "2"
@@ -862,6 +1145,340 @@
       "linesBefore": "1",
       "firstLineIndent": "14",
       "format": "LINENUMBER"
+    },
+    "G1-3": {
+      "indent": "2",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "G1-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "G3-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "G1-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "G3-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "G5-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "G1-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "G3-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "G5-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "G7-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "G1-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "G3-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "G5-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "G7-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "G9-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "G1-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "G3-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "G5-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "G7-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "G9-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "G11-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "10"
+    },
+    "G1-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "G3-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "G5-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "G7-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "G9-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "G11-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "10"
+    },
+    "G13-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "12"
+    },
+    "G1-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "G3-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "G5-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "G7-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "G9-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "G11-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "10"
+    },
+    "G13-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "12"
+    },
+    "G15-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "14"
+    },
+    "E1-3": {
+      "indent": "2",
+      "firstLineIndent": "0"
+    },
+    "E1-5": {
+      "indent": "4",
+      "firstLineIndent": "0"
+    },
+    "E3-5": {
+      "indent": "4",
+      "firstLineIndent": "2"
+    },
+    "E1-7": {
+      "indent": "6",
+      "firstLineIndent": "0"
+    },
+    "E3-7": {
+      "indent": "6",
+      "firstLineIndent": "2"
+    },
+    "E5-7": {
+      "indent": "6",
+      "firstLineIndent": "4"
+    },
+    "E1-9": {
+      "indent": "8",
+      "firstLineIndent": "0"
+    },
+    "E3-9": {
+      "indent": "8",
+      "firstLineIndent": "2"
+    },
+    "E5-9": {
+      "indent": "8",
+      "firstLineIndent": "4"
+    },
+    "E7-9": {
+      "indent": "8",
+      "firstLineIndent": "6"
+    },
+    "E1-11": {
+      "indent": "10",
+      "firstLineIndent": "0"
+    },
+    "E3-11": {
+      "indent": "10",
+      "firstLineIndent": "2"
+    },
+    "E5-11": {
+      "indent": "10",
+      "firstLineIndent": "4"
+    },
+    "E7-11": {
+      "indent": "10",
+      "firstLineIndent": "6"
+    },
+    "E9-11": {
+      "indent": "10",
+      "firstLineIndent": "8"
+    },
+    "E1-13": {
+      "indent": "12",
+      "firstLineIndent": "0"
+    },
+    "E3-13": {
+      "indent": "12",
+      "firstLineIndent": "2"
+    },
+    "E5-13": {
+      "indent": "12",
+      "firstLineIndent": "4"
+    },
+    "E7-13": {
+      "indent": "12",
+      "firstLineIndent": "6"
+    },
+    "E9-13": {
+      "indent": "12",
+      "firstLineIndent": "8"
+    },
+    "E11-13": {
+      "indent": "12",
+      "firstLineIndent": "10"
+    },
+    "E1-15": {
+      "indent": "14",
+      "firstLineIndent": "0"
+    },
+    "E3-15": {
+      "indent": "14",
+      "firstLineIndent": "2"
+    },
+    "E5-15": {
+      "indent": "14",
+      "firstLineIndent": "4"
+    },
+    "E7-15": {
+      "indent": "14",
+      "firstLineIndent": "6"
+    },
+    "E9-15": {
+      "indent": "14",
+      "firstLineIndent": "8"
+    },
+    "E11-15": {
+      "indent": "14",
+      "firstLineIndent": "10"
+    },
+    "E13-15": {
+      "indent": "14",
+      "firstLineIndent": "12"
+    },
+    "E1-17": {
+      "indent": "16",
+      "firstLineIndent": "0"
+    },
+    "E3-17": {
+      "indent": "16",
+      "firstLineIndent": "2"
+    },
+    "E5-17": {
+      "indent": "16",
+      "firstLineIndent": "4"
+    },
+    "E7-17": {
+      "indent": "16",
+      "firstLineIndent": "6"
+    },
+    "E9-17": {
+      "indent": "16",
+      "firstLineIndent": "8"
+    },
+    "E11-17": {
+      "indent": "16",
+      "firstLineIndent": "10"
+    },
+    "E13-17": {
+      "indent": "16",
+      "firstLineIndent": "12"
+    },
+    "E15-17": {
+      "indent": "16",
+      "firstLineIndent": "14"
+    },
+    "Directions": {
+      "indent": "4",
+      "firstLineIndent": "4",
+      "keepWithNext": "true"
+    },
+    "Directions 7-5": {
+      "indent": "4",
+      "firstLineIndent": "6",
+      "keepWithNext": "true"
     },
     "I1-3": {
       "indent": "2",
@@ -1190,6 +1807,14 @@
       "linesBefore": "1",
       "firstLineIndent": "0"
     },
+    "Prose Play 1-3": {
+      "indent": "2",
+      "firstLineIndent": "0"
+    },
+    "Prose Play 5-3": {
+      "indent": "2",
+      "firstLineIndent": "4"
+    },
     "Stage Directions Prose 5-5": {
       "indent": "4",
       "linesBefore": "1",
@@ -1209,6 +1834,34 @@
       "indent": "6",
       "linesBefore": "1",
       "firstLineIndent": "8"
+    },
+    "Verse Play 1-5": {
+      "indent": "4",
+      "firstLineIndent": "0"
+    },
+    "Verse Play 3-5": {
+      "indent": "4",
+      "firstLineIndent": "2"
+    },
+    "TOC Centered Heading": {
+      "linesAfter": "2",
+      "format": "TOC",
+      "skipNumberLines": "BOTH",
+      "keepWithNext": "true",
+      "linesBefore": "2"
+    },
+    "TOC Centered Heading NB": {
+      "skipNumberLines": "BOTH",
+      "linesBefore": "1",
+      "linesAfter": "1"
+    },
+    "TOC Cell 5 Heading": {
+      "skipNumberLines": "BOTH",
+      "format": "TOC"
+    },
+    "TOC Cell 7 Heading": {
+      "skipNumberLines": "BOTH",
+      "format": "TOC"
     },
     "TOC Page": {
       "format": "SKIP"
@@ -1486,12 +2139,16 @@
       "firstLineIndent": "4",
       "linesBefore": "1"
     },
+    "Box": {},
+    "Color Box": {},
     "Source Citation": {
       "indent": "4",
       "firstLineIndent": "6",
       "linesBefore": "1",
       "linesAfter": "2"
     },
+    "Full Box": {},
+    "Color Full Box": {},
     "Guide Word": {
       "linesBefore": "1",
       "guideWords": "true",
