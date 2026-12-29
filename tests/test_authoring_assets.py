@@ -70,7 +70,7 @@ class AuthoringCatalogTests(unittest.TestCase):
                 callback = node.attrib.get(attribute)
                 if callback:
                     callbacks.add(callback)
-        defined = set(re.findall(r"^Public Sub (\w+)\(", vba, flags=re.MULTILINE))
+        defined = set(re.findall(r"^Public (?:Sub|Function) (\w+)\(", vba, flags=re.MULTILINE))
         self.assertTrue(callbacks)
         self.assertTrue(callbacks.issubset(defined), callbacks - defined)
 
