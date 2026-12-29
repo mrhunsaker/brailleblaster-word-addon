@@ -1,0 +1,53 @@
+name: Validate authoring assets
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: aphtech/brailleblaster
+          ref: 438c5dfbca274f9150196a5417b8286a4fbdb709
+          path: brailleblaster
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install integration-test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+          python -m pip install python-docx pillow -r requirements-docs.txt
+      - name: Regenerate and verify pinned BANA style catalog
+        run: |
+          cd brailleblaster
+          python ../tools/generate_style_catalog.py \
+            --style-defs brailleblaster-core/src/main/dist/programData/utd/BANA.styleDefs.xml \
+            --friendly-names brailleblaster-core/src/main/dist/programData/lang/bana-styles.properties \
+            --source-commit 438c5dfbca274f9150196a5417b8286a4fbdb709 \
+            --output /tmp/style-catalog.json
+          diff -u ../catalog/style-catalog.json /tmp/style-catalog.json | head -160 || true
+          cmp /tmp/style-catalog.json ../catalog/style-catalog.json
+      - name: Validate catalog, RibbonX, tables, Pandoc math, and BBX writer integration
+        env:
+          BBX_LUA_PATH: ${{ github.workspace }}/brailleblaster/brailleblaster-core/src/main/dist/programData/pandoc/lua/bbx.lua
+          DOCX_PAGE_BREAK_LUA_PATH: ${{ github.workspace }}/brailleblaster/brailleblaster-core/src/main/dist/programData/pandoc/lua/docx-page-break.lua
+        run: python -m unittest discover -s tests -v
+      - name: Build documentation site
+        run: zensical build
+      - name: Build Word Ribbon icon bundle
+        run: python tools/package_ribbon_assets.py --output dist
+      - name: Upload Ribbon implementation bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: brailleblaster-word-ribbon-assets
+          path: |
+            dist/BrailleBlasterWordRibbonSourceBundle.zip
+            dist/BrailleBlasterRibbonIcons/*.bmp
+          if-no-files-found: error
+          retention-days: 30

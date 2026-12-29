@@ -1,8 +1,8 @@
 {
   "proposal": {
     "name": "BrailleBlaster Word Authoring Add-in",
-    "version": "1.1",
-    "status": "conceptual design; not an implementation specification",
+    "version": "1.2",
+    "status": "implementation in progress; initial feature-branch foundation committed",
     "objective": "Provide a Word template and ribbon add-in that author DOCX files using paragraph and character styles that BrailleBlaster's Pandoc 3 import pipeline can recognize.",
     "design_principles": [
       "Use exact custom style names where bbx.lua or BANA.styleDefs.xml expects them.",
@@ -143,36 +143,64 @@
       "Stage Directions 9-7"
     ],
     "additional_style_families": {
-      "list": {
-        "prefix": "L",
-        "examples": [
-          "L1-3",
-          "L1-5",
-          "L3-5",
-          "L1-7",
-          "L3-7",
-          "L5-7"
-        ],
-        "scope": "List paragraph indentation levels",
-        "rule": "Keep L-prefixed names distinct from plain numeric paragraph indent names."
+      "source_of_truth": "Generate every prefixed numeric style directly from BANA.styleDefs.xml; use bana-styles.properties for optional friendly labels.",
+      "discovered_prefixes": {
+        "L": {
+          "scope": "List indentation",
+          "examples": [
+            "L1-3",
+            "L1-5",
+            "L3-5",
+            "L1-7"
+          ]
+        },
+        "I": {
+          "scope": "Index indentation",
+          "examples": [
+            "I1-3",
+            "I1-5",
+            "I3-5",
+            "I1-7"
+          ]
+        },
+        "E": {
+          "scope": "Exercise indentation",
+          "examples": [
+            "E1-3",
+            "E1-5",
+            "E3-5",
+            "E1-7"
+          ]
+        },
+        "P": {
+          "scope": "Poetry indentation",
+          "examples": [
+            "P1-3",
+            "P1-5",
+            "P3-5",
+            "P1-7"
+          ]
+        },
+        "G": {
+          "scope": "Glossary indentation",
+          "examples": [
+            "G1-3",
+            "G1-5",
+            "G3-5",
+            "G1-7"
+          ]
+        },
+        "GD": {
+          "scope": "Glossary definition indentation",
+          "examples": [
+            "GD1-3",
+            "GD1-5",
+            "GD3-5",
+            "GD1-7"
+          ]
+        }
       },
-      "table_of_contents": {
-        "prefix": "T",
-        "examples": [
-          "T1-3",
-          "T1-5",
-          "T3-5",
-          "T1-7",
-          "T3-7",
-          "T5-7"
-        ],
-        "scope": "TOC entry indentation levels",
-        "rule": "Keep T-prefixed names distinct from plain numeric paragraph indent names."
-      },
-      "properties_file_friendly_names": {
-        "source": "bana-styles.properties",
-        "purpose": "Optional user-facing ribbon labels; never replace the underlying custom style name."
-      }
+      "implementation_rule": "Do not assume that only L-prefixed or T-prefixed styles exist. The generator discovers all alphabetic prefixes in the authoritative XML."
     },
     "character_styles": [
       {
@@ -815,5 +843,27 @@
       "scope": "Use real Word page breaks and explicitly identify the paragraph following each break so Pandoc and BrailleBlaster associate it with the new page.",
       "done_when": "The page break precedes the intended first paragraph on the new page in the imported BBX structure."
     }
-  ]
+  ],
+  "implementation_status": {
+    "branch": "feature/authoring-addin-foundation",
+    "completed_foundation": [
+      "RibbonX tab and exact numeric indent dropdown for all 26 plain numeric styles",
+      "VBA callbacks for numeric style application, real page breaks, and explicit body print/reference page markers",
+      "DOCX OOXML table normalizer that removes gridSpan/vMerge/hMerge and rectangularizes rows; nested tables are rejected",
+      "BANA style catalog generator driven by upstream XML and friendly-name properties",
+      "Python tests and GitHub Actions validation workflow"
+    ],
+    "not_yet_complete": [
+      "Compiled and tested DOTX/DOTM deliverables",
+      "Complete generated style catalog and Ribbon galleries for every prefixed style family",
+      "Automated header/footer PAGE-field migration to body markers",
+      "Pandoc Lua/BBX mapping for print-page, reference-page, and page-break continuation markers",
+      "OMML-to-Pandoc math compatibility fixture suite",
+      "End-to-end import tests inside BrailleBlaster"
+    ],
+    "table_normalizer": {
+      "command": "python tools/normalize_docx_tables.py source.docx normalized.docx --report table-review.json",
+      "policy": "Retain original content in original cells; expand horizontal spans with blank cells; remove vertical merge semantics; reject nested tables; require human review."
+    }
+  }
 }

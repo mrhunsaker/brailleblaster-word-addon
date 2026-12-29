@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui" onLoad="BBOnLoad">
+  <ribbon><tabs><tab id="bbTab" label="BrailleBlaster">
+    <group id="bbIndentGroup" label="Braille Indents">
+      <dropDown id="bbIndentDropDown" label="Numeric Indent" size="large" onAction="BBApplyNumericIndent">
+        <item id="i11" label="1-1"/><item id="i13" label="1-3"/><item id="i15" label="1-5"/><item id="i17" label="1-7"/><item id="i19" label="1-9"/><item id="i111" label="1-11"/>
+        <item id="i31" label="3-1"/><item id="i33" label="3-3"/><item id="i35" label="3-5"/><item id="i37" label="3-7"/><item id="i39" label="3-9"/><item id="i311" label="3-11"/>
+        <item id="i53" label="5-3"/><item id="i55" label="5-5"/><item id="i57" label="5-7"/><item id="i59" label="5-9"/><item id="i511" label="5-11"/>
+        <item id="i75" label="7-5"/><item id="i77" label="7-7"/><item id="i79" label="7-9"/><item id="i711" label="7-11"/>
+        <item id="i97" label="9-7"/><item id="i99" label="9-9"/><item id="i911" label="9-11"/>
+        <item id="i119" label="11-9"/><item id="i1111" label="11-11"/>
+      </dropDown>
+    </group>
+    <group id="bbBanaStyles" label="BANA Style Galleries">
+    <gallery id="bbFamilyL" label="List" size="large" columns="4" rows="6" onAction="BBApplyCatalogStyle">
+        <item id="fam_L1_3" label="List 1"/>
+        <item id="fam_L1_5" label="List 2a"/>
+        <item id="fam_L1_7" label="List 3a"/>
+        <item id="fam_L1_9" label="List 4a"/>
+        <item id="fam_L1_11" label="List 5a"/>
+        <item id="fam_L1_13" label="List 6a"/>
+        <item id="fam_L1_15" label="List 7a"/>
+        <item id="fam_L1_17" label="List 8a"/>
+        <item id="fam_L3_5" label="List 2b"/>
+        <item id="fam_L3_7" label="List 3b"/>
+        <item id="fam_L3_9" label="List 4b"/>
+        <item id="fam_L3_11" label="List 5b"/>
+        <item id="fam_L3_13" label="List 6b"/>
+        <item id="fam_L3_15" label="List 7b"/>
+        <item id="fam_L3_17" label="List 8b"/>
+        <item id="fam_L5_7" label="List 3c"/>
+        <item id="fam_L5_9" label="List 4c"/>
+        <item id="fam_L5_11" label="List 5c"/>
+        <item id="fam_L5_13" label="List 6c"/>
+        <item id="fam_L5_15" label="List 7c"/>
+        <item id="fam_L5_17" label="List 8c"/>
+        <item id="fam_L7_9" label="List 4d"/>
+        <item id="fam_L7_11" label="List 5d"/>
+        <item id="fam_L7_13" label="List 6d"/>
+        <item id="fam_L7_15" label="List 7d"/>
+        <item id="fam_L7_17" label="List 8d"/>
+        <item id="fam_L9_11" label="List 5e"/>
+        <item id="fam_L9_13" label="List 6e"/>
+        <item id="fam_L9_15" label="List 7e"/>
+        <item id="fam_L9_17" label="List 8e"/>
+        <item id="fam_L11_13" label="List 6f"/>
+        <item id="fam_L11_15" label="List 7f"/>
+        <item id="fam_L11_17" label="List 8f"/>
+        <item id="fam_L13_15" label="List 7g"/>
+        <item id="fam_L13_17" label="List 8g"/>
+        <item id="fam_L15_17" label="List 8h"/>
+    </gallery>
+    <gallery id="bbFamilyP" label="Poetry" size="large" columns="4" rows="6" onAction="BBApplyCatalogStyle">
+        <item id="fam_P1_3" label="Poetry 1"/>
+        <item id="fam_P1_5" label="Poetry 2a"/>
+        <item id="fam_P1_7" label="Poetry 3a"/>
+        <item id="fam_P1_9" label="Poetry 4a"/>
+        <item id="fam_P1_11" label="Poetry 5a"/>
+        <item id="fam_P1_13" label="Poetry 6a"/>
+        <item id="fam_P1_15" label="Poetry 7a"/>
+        <item id="fam_P1_17" label="Poetry 8a"/>
+        <item id="fam_P3_5" label="Poetry 2b"/>
+        <item id="fam_P3_7" label="Poetry 3b"/>
+        <item id="fam_P3_9" label="Poetry 4b"/>
+        <item id="fam_P3_11" label="Poetry 5b"/>
+        <item id="fam_P3_13" label="Poetry 6b"/>
+        <item id="fam_P3_15" label="Poetry 7b"/>
+        <item id="fam_P3_17" label="Poetry 8b"/>
+        <item id="fam_P5_7" label="Poetry 3c"/>
+        <item id="fam_P5_9" label="Poetry 4c"/>
+        <item id="fam_P5_11" label="Poetry 5c"/>
+        <item id="fam_P5_13" label="Poetry 6c"/>
+        <item id="fam_P5_15" label="Poetry 7c"/>
+        <item id="fam_P5_17" label="Poetry 8c"/>
+        <item id="fam_P7_9" label="Poetry 4d"/>
+        <item id="fam_P7_11" label="Poetry 5d"/>
+        <item id="fam_P7_13" label="Poetry 6d"/>
+        <item id="fam_P7_15" label="Poetry 7d"/>
+        <item id="fam_P7_17" label="Poetry 8d"/>
+        <item id="fam_P9_11" label="Poetry 5e"/>
+        <item id="fam_P9_13" label="Poetry 6e"/>
+        <item id="fam_P9_15" label="Poetry 7e"/>
+        <item id="fam_P9_17" label="Poetry 8e"/>
+        <item id="fam_P11_13" label="Poetry 6f"/>
+        <item id="fam_P11_15" label="Poetry 7f"/>
+        <item id="fam_P11_17" label="Poetry 8f"/>
+        <item id="fam_P13_15" label="Poetry 7g"/>
+        <item id="fam_P13_17" label="Poetry 8g"/>
+        <item id="fam_P15_17" label="Poetry 8h"/>
+    </gallery>
+    <gallery id="bbFamilyG" label="Glossary" size="large" columns="4" rows="6" onAction="BBApplyCatalogStyle">
+        <item id="fam_G1_3" label="Glossary 1"/>
+        <item id="fam_G1_5" label="Glossary 2a"/>
+        <item id="fam_G1_7" label="Glossary 3a"/>
+        <item id="fam_G1_9" label="Glossary 4a"/>
+        <item id="fam_G1_11" label="Glossary 5a"/>
+        <item id="fam_G1_13" label="Glossary 6a"/>
+        <item id="fam_G1_15" label="Glossary 7a"/>
+        <item id="fam_G1_17" label="Glossary 8a"/>
+        <item id="fam_G3_5" label="Glossary 2b"/>
+        <item id="fam_G3_7" label="Glossary 3b"/>
+        <item id="fam_G3_9" label="Glossary 4b"/>
+        <item id="fam_G3_11" label="Glossary 5b"/>
+        <item id="fam_G3_13" label="Glossary 6b"/>
+        <item id="fam_G3_15" label="Glossary 7b"/>
+        <item id="fam_G3_17" label="Glossary 8b"/>
+        <item id="fam_G5_7" label="Glossary 3c"/>
+        <item id="fam_G5_9" label="Glossary 4c"/>
+        <item id="fam_G5_11" label="Glossary 5c"/>
+        <item id="fam_G5_13" label="Glossary 6c"/>
+        <item id="fam_G5_15" label="Glossary 7c"/>
+        <item id="fam_G5_17" label="Glossary 8c"/>
+        <item id="fam_G7_9" label="Glossary 4d"/>
+        <item id="fam_G7_11" label="Glossary 5d"/>
+        <item id="fam_G7_13" label="Glossary 6d"/>
+        <item id="fam_G7_15" label="Glossary 7d"/>
+        <item id="fam_G7_17" label="Glossary 8d"/>
+        <item id="fam_G9_11" label="Glossary 5e"/>
+        <item id="fam_G9_13" label="Glossary 6e"/>
+        <item id="fam_G9_15" label="Glossary 7e"/>
+        <item id="fam_G9_17" label="Glossary 8e"/>
+        <item id="fam_G11_13" label="Glossary 6f"/>
+        <item id="fam_G11_15" label="Glossary 7f"/>
+        <item id="fam_G11_17" label="Glossary 8f"/>
+        <item id="fam_G13_15" label="Glossary 7g"/>
+        <item id="fam_G13_17" label="Glossary 8g"/>
+        <item id="fam_G15_17" label="Glossary 8h"/>
+    </gallery>
+    <gallery id="bbFamilyE" label="Exercise" size="large" columns="4" rows="6" onAction="BBApplyCatalogStyle">
+        <item id="fam_E1_3" label="Exercise 1"/>
+        <item id="fam_E1_5" label="Exercise 2a"/>
+        <item id="fam_E1_7" label="Exercise 3a"/>
+        <item id="fam_E1_9" label="Exercise 4a"/>
+        <item id="fam_E1_11" label="Exercise 5a"/>
+        <item id="fam_E1_13" label="Exercise 6a"/>
+        <item id="fam_E1_15" label="Exercise 7a"/>
+        <item id="fam_E1_17" label="Exercise 8a"/>
+        <item id="fam_E3_5" label="Exercise 2b"/>
+        <item id="fam_E3_7" label="Exercise 3b"/>
+        <item id="fam_E3_9" label="Exercise 4b"/>
+        <item id="fam_E3_11" label="Exercise 5b"/>
+        <item id="fam_E3_13" label="Exercise 6b"/>
+        <item id="fam_E3_15" label="Exercise 7b"/>
+        <item id="fam_E3_17" label="Exercise 8b"/>
+        <item id="fam_E5_7" label="Exercise 3c"/>
+        <item id="fam_E5_9" label="Exercise 4c"/>
+        <item id="fam_E5_11" label="Exercise 5c"/>
+        <item id="fam_E5_13" label="Exercise 6c"/>
+        <item id="fam_E5_15" label="Exercise 7c"/>
+        <item id="fam_E5_17" label="Exercise 8c"/>
+        <item id="fam_E7_9" label="Exercise 4d"/>
+        <item id="fam_E7_11" label="Exercise 5d"/>
+        <item id="fam_E7_13" label="Exercise 6d"/>
+        <item id="fam_E7_15" label="Exercise 7d"/>
+        <item id="fam_E7_17" label="Exercise 8d"/>
+        <item id="fam_E9_11" label="Exercise 5e"/>
+        <item id="fam_E9_13" label="Exercise 6e"/>
+        <item id="fam_E9_15" label="Exercise 7e"/>
+        <item id="fam_E9_17" label="Exercise 8e"/>
+        <item id="fam_E11_13" label="Exercise 6f"/>
+        <item id="fam_E11_15" label="Exercise 7f"/>
+        <item id="fam_E11_17" label="Exercise 8f"/>
+        <item id="fam_E13_15" label="Exercise 7g"/>
+        <item id="fam_E13_17" label="Exercise 8g"/>
+        <item id="fam_E15_17" label="Exercise 8h"/>
+    </gallery>
+    <gallery id="bbFamilyI" label="Index" size="large" columns="4" rows="6" onAction="BBApplyCatalogStyle">
+        <item id="fam_I1_3" label="Index 1"/>
+        <item id="fam_I1_5" label="Index 2a"/>
+        <item id="fam_I1_7" label="Index 3a"/>
+        <item id="fam_I1_9" label="Index 4a"/>
+        <item id="fam_I1_11" label="Index 5a"/>
+        <item id="fam_I1_13" label="Index 6a"/>
+        <item id="fam_I1_15" label="Index 7a"/>
+        <item id="fam_I1_17" label="Index 8a"/>
+        <item id="fam_I3_5" label="Index 2b"/>
+        <item id="fam_I3_7" label="Index 3b"/>
+        <item id="fam_I3_9" label="Index 4b"/>
+        <item id="fam_I3_11" label="Index 5b"/>
+        <item id="fam_I3_13" label="Index 6b"/>
+        <item id="fam_I3_15" label="Index 7b"/>
+        <item id="fam_I3_17" label="Index 8b"/>
+        <item id="fam_I5_7" label="Index 3c"/>
+        <item id="fam_I5_9" label="Index 4c"/>
+        <item id="fam_I5_11" label="Index 5c"/>
+        <item id="fam_I5_13" label="Index 6c"/>
+        <item id="fam_I5_15" label="Index 7c"/>
+        <item id="fam_I5_17" label="Index 8c"/>
+        <item id="fam_I7_9" label="Index 4d"/>
+        <item id="fam_I7_11" label="Index 5d"/>
+        <item id="fam_I7_13" label="Index 6d"/>
+        <item id="fam_I7_15" label="Index 7d"/>
+        <item id="fam_I7_17" label="Index 8d"/>
+        <item id="fam_I9_11" label="Index 5e"/>
+        <item id="fam_I9_13" label="Index 6e"/>
+        <item id="fam_I9_15" label="Index 7e"/>
+        <item id="fam_I9_17" label="Index 8e"/>
+        <item id="fam_I11_13" label="Index 6f"/>
+        <item id="fam_I11_15" label="Index 7f"/>
+        <item id="fam_I11_17" label="Index 8f"/>
+        <item id="fam_I13_15" label="Index 7g"/>
+        <item id="fam_I13_17" label="Index 8g"/>
+        <item id="fam_I15_17" label="Index 8h"/>
+    </gallery>
+    <gallery id="bbFamilyT" label="Table of Contents" size="large" columns="4" rows="6" onAction="BBApplyCatalogStyle">
+        <item id="fam_T1_3" label="T1-3"/>
+        <item id="fam_T1_5" label="T1-5"/>
+        <item id="fam_T1_7" label="T1-7"/>
+        <item id="fam_T1_9" label="T1-9"/>
+        <item id="fam_T1_11" label="T1-11"/>
+        <item id="fam_T1_13" label="T1-13"/>
+        <item id="fam_T1_15" label="T1-15"/>
+        <item id="fam_T1_17" label="T1-17"/>
+        <item id="fam_T3_5" label="T3-5"/>
+        <item id="fam_T3_7" label="T3-7"/>
+        <item id="fam_T3_9" label="T3-9"/>
+        <item id="fam_T3_11" label="T3-11"/>
+        <item id="fam_T3_13" label="T3-13"/>
+        <item id="fam_T3_15" label="T3-15"/>
+        <item id="fam_T3_17" label="T3-17"/>
+        <item id="fam_T5_7" label="T5-7"/>
+        <item id="fam_T5_9" label="T5-9"/>
+        <item id="fam_T5_11" label="T5-11"/>
+        <item id="fam_T5_13" label="T5-13"/>
+        <item id="fam_T5_15" label="T5-15"/>
+        <item id="fam_T5_17" label="T5-17"/>
+        <item id="fam_T7_9" label="T7-9"/>
+        <item id="fam_T7_11" label="T7-11"/>
+        <item id="fam_T7_13" label="T7-13"/>
+        <item id="fam_T7_15" label="T7-15"/>
+        <item id="fam_T7_17" label="T7-17"/>
+        <item id="fam_T9_11" label="T9-11"/>
+        <item id="fam_T9_13" label="T9-13"/>
+        <item id="fam_T9_15" label="T9-15"/>
+        <item id="fam_T9_17" label="T9-17"/>
+        <item id="fam_T11_13" label="T11-13"/>
+        <item id="fam_T11_15" label="T11-15"/>
+        <item id="fam_T11_17" label="T11-17"/>
+        <item id="fam_T13_15" label="T13-15"/>
+        <item id="fam_T13_17" label="T13-17"/>
+        <item id="fam_T15_17" label="T15-17"/>
+    </gallery>
+    <gallery id="bbSemanticStyles" label="Semantic BANA Styles" size="large" columns="3" rows="8" onAction="BBApplyCatalogStyle">
+        <item id="sem_000" label="DEFAULT"/>
+        <item id="sem_001" label="Span"/>
+        <item id="sem_002" label="Sidebar"/>
+        <item id="sem_003" label="Base box"/>
+        <item id="sem_004" label="Heading"/>
+        <item id="sem_005" label="Dont Split"/>
+        <item id="sem_006" label="List Item"/>
+        <item id="sem_007" label="Base Glossary Term"/>
+        <item id="sem_008" label="Exercise Item"/>
+        <item id="sem_009" label="matrix"/>
+        <item id="sem_010" label="none"/>
+        <item id="sem_011" label="Table"/>
+        <item id="sem_012" label="Listed Table"/>
+        <item id="sem_013" label="Simple Table"/>
+        <item id="sem_014" label="Facing Table"/>
+        <item id="sem_015" label="Stairstep Table"/>
+        <item id="sem_016" label="Linear Table"/>
+        <item id="sem_017" label="Spatial Math"/>
+        <item id="sem_018" label="Spatial Math Line Break"/>
+        <item id="sem_019" label="Number Line"/>
+        <item id="sem_020" label="Matrix"/>
+        <item id="sem_021" label="Template"/>
+        <item id="sem_022" label="Spatial Grid"/>
+        <item id="sem_023" label="TableRow"/>
+        <item id="sem_024" label="TableCell"/>
+        <item id="sem_025" label="TopBox"/>
+        <item id="sem_026" label="TRNote"/>
+        <item id="sem_027" label="TPage"/>
+        <item id="sem_028" label="TPageElement"/>
+        <item id="sem_029" label="TPageElement 3-1"/>
+        <item id="sem_030" label="Transcriber Notes TPage Element"/>
+        <item id="sem_031" label="TPage Heading"/>
+        <item id="sem_032" label="Special Symbol Heading"/>
+        <item id="sem_033" label="lineBreak"/>
+        <item id="sem_034" label="defaultBook"/>
+        <item id="sem_035" label="Volume End"/>
+        <item id="sem_036" label="Volume"/>
+        <item id="sem_037" label="Base Play"/>
+        <item id="sem_038" label="Prose Play"/>
+        <item id="sem_039" label="Blocked Text"/>
+        <item id="sem_040" label="Blocked Text Skip"/>
+        <item id="sem_041" label="Body Text"/>
+        <item id="sem_042" label="Centered Text"/>
+        <item id="sem_043" label="Displayed 3-5"/>
+        <item id="sem_044" label="Displayed Blocked Text"/>
+        <item id="sem_045" label="Displayed Body Text"/>
+        <item id="sem_046" label="Caption"/>
+        <item id="sem_047" label="Description"/>
+        <item id="sem_048" label="Centered Heading"/>
+        <item id="sem_049" label="Cell 5 Heading"/>
+        <item id="sem_050" label="Cell 7 Heading"/>
+        <item id="sem_051" label="List Tag"/>
+        <item id="sem_052" label="Poetic Stanza"/>
+        <item id="sem_053" label="Directions"/>
+        <item id="sem_054" label="Directions 7-5"/>
+        <item id="sem_055" label="Incidental Note with Heading"/>
+        <item id="sem_056" label="Incidental Note without Heading"/>
+        <item id="sem_057" label="Footnote"/>
+        <item id="sem_058" label="Prose Play 1-3"/>
+        <item id="sem_059" label="Prose Play 5-3"/>
+        <item id="sem_060" label="Stage Directions 7-7"/>
+        <item id="sem_061" label="Stage Directions 9-7"/>
+        <item id="sem_062" label="Verse Play 1-5"/>
+        <item id="sem_063" label="Verse Play 3-5"/>
+        <item id="sem_064" label="TOC Centered Heading"/>
+        <item id="sem_065" label="TOC Centered Heading NB"/>
+        <item id="sem_066" label="TOC Cell 5 Heading"/>
+        <item id="sem_067" label="TOC Cell 7 Heading"/>
+        <item id="sem_068" label="TOC Page"/>
+        <item id="sem_069" label="Volume TOC"/>
+        <item id="sem_070" label="TOC Volume Split"/>
+        <item id="sem_071" label="TOC"/>
+        <item id="sem_072" label="Alphabetic Division"/>
+        <item id="sem_073" label="Attribution"/>
+        <item id="sem_074" label="Box"/>
+        <item id="sem_075" label="Color Box"/>
+        <item id="sem_076" label="Source Citation"/>
+        <item id="sem_077" label="Full Box"/>
+        <item id="sem_078" label="Color Full Box"/>
+        <item id="sem_079" label="Guide Word"/>
+        <item id="sem_080" label="Line Number"/>
+        <item id="sem_081" label="Note Separation Line"/>
+        <item id="sem_082" label="Note Separation Line No Blank"/>
+        <item id="sem_083" label="Prose"/>
+        <item id="sem_084" label="Math"/>
+        <item id="sem_085" label="Page"/>
+        <item id="sem_086" label="Line Break"/>
+        <item id="sem_087" label="Image Placeholder"/>
+        <item id="sem_088" label="Table TN Heading"/>
+        <item id="sem_089" label="Double Spaced"/>
+    </gallery>
+    </group>
+    <group id="bbPagination" label="Pagination and References">
+      <button id="bbBreak" label="Page Break + Mark Next Paragraph" size="large" onAction="BBInsertPageBreak" getImage="BBGetImage" screentip="Insert a real page break and mark the first paragraph after it."/>
+      <button id="bbPrint" label="Print Page Marker" size="large" onAction="BBInsertPrintPageMarker" getImage="BBGetImage" screentip="Insert the print page label in the document body."/>
+      <button id="bbReference" label="Reference Page Marker" size="large" onAction="BBInsertReferencePageMarker" getImage="BBGetImage" screentip="Insert the reference print-page label in the document body."/>
+    </group>
+    <group id="bbChecks" label="Document Checks">
+      <button id="bbTables" label="Check Tables" size="large" onAction="BBCheckTables" getImage="BBGetImage" screentip="Audit tables for structures that need normalization."/>
+      <button id="bbPreflight" label="Compatibility Preflight" size="large" onAction="BBPreflight" getImage="BBGetImage" screentip="Check document features before Pandoc and BrailleBlaster import."/>
+    </group>
+  </tab></tabs></ribbon>
+</customUI>
