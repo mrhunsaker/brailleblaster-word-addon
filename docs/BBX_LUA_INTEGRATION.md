@@ -4,11 +4,11 @@
 
 This document defines the DOCX-to-BBX contract for the page-number authoring styles and the project's expanded BANA style mapping. The maintained writer at bbx/bbx.lua is based on upstream BrailleBlaster commit 438c5dfbca274f9150196a5417b8286a4fbdb709. It is a project-side writer enhancement, not a claim that the stock BrailleBlaster distribution has been changed.
 
-The custom writer is `brailleblaster-core/src/main/dist/programData/pandoc/lua/bbx.lua`. The DOCX import command uses Pandoc's `docx+styles+empty_paragraphs` reader and passes Word custom paragraph styles to the writer as `Div` attributes. The existing writer's `Div` function already recognizes `BB Page Break` and `BB Empty Paragraph`, so the page-number styles should be handled there rather than by inserting visible sentinel strings into user content.
+The upstream writer is `brailleblaster-core/src/main/dist/programData/pandoc/lua/bbx.lua`; this project maintains a separately licensed working copy at `bbx/bbx.lua`. The DOCX import command uses Pandoc's `docx+styles+empty_paragraphs` reader and passes Word custom paragraph styles to the writer as `Div` attributes. The writer's `Div` function recognizes `BB Page Break` and `BB Empty Paragraph`, and now handles the two page-number styles as well.
 
-## Proposed style-to-BBX mapping
+## Writer-level style-to-BBX mapping
 
-| Word paragraph style | Meaning | Proposed BBX output |
+| Word paragraph style | Meaning | Writer BBX output |
 | --- | --- | --- |
 | `BB Print Page Number` | A print-page indicator at the start of a print page | `<BLOCK bb:type="PAGE_NUM">value</BLOCK>` |
 | `BB Reference Page Number` | An alternate authoring style for a print-page number | `<BLOCK bb:type="PAGE_NUM">value</BLOCK>` |
@@ -59,7 +59,7 @@ Run Pandoc 3 against the maintained project writer and, in the personal BrailleB
 2. After the Word authoring and importer contracts are stable, copy the reviewed bbx/bbx.lua into the personal build as the last-stage customization.
 3. Add the end-to-end fixtures and assertions to the personal BrailleBlaster build.
 4. Verify the imported BBX opens in BrailleBlaster, that page-number navigation/formatting recognizes the nodes, and that a save/reopen round trip preserves them.
-5. Only then update the Word add-in documentation from “proposed authoring marker” to “supported importer mapping”.
+5. Only then describe the page-marker mapping as end-to-end supported; retain the distinction between this project writer and the unchanged stock importer.
 
 ## Upstream implementation facts used
 
