@@ -64,6 +64,14 @@ def icon(name: str) -> Image.Image:
         d.line((49, 50, 59, 61, 78, 38), fill=BLACK, width=6)
     else:
         raise ValueError(f"Unknown Ribbon icon: {name}")
+    # Pillow's text/shape rasterization can leave blended edge colors.
+    # Quantize every pixel so the exported artwork is strictly black on the
+    # exact pink canvas expected by Word's Ribbon image host.
+    pixels = image.load()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if pixels[x, y] != PINK:
+                pixels[x, y] = BLACK
     return image
 
 
