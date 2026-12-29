@@ -1,0 +1,3 @@
+# Documentation toolchain. Zensical reads the MkDocs-compatible mkdocs.yml.
+zensical>=0.0.37
+catppuccin-zensical>=0.3.0
