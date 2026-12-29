@@ -1307,7 +1307,21 @@ end
 local function pageNumberBlock(s, styleName)
   -- Accept one plain paragraph only. Do not strip arbitrary inline markup and
   -- then silently accept its text as a valid page label.
-  local value = string.match(s, '^%s*<BLOCK bb:type="DEFAULT">(.-)</BLOCK>%s*
+  local pattern = '^%s*<BLOCK bb:type="DEFAULT">(.-)</BLOCK>'
+  local value = string.match(s, pattern)
+  local remainder = string.gsub(s, pattern, "", 1)
+  if value == nil or string.find(remainder, "%S") or string.find(value, "[<>]") then
+    error(styleName .. " must contain one plain print-page label")
+  end
+  value = string.gsub(value, "^%s+", "")
+  value = string.gsub(value, "%s+", " ")
+  value = string.gsub(value, "%s+$", "")
+  if value == "" or string.match(value, "^[A-Za-z0-9%.%-]+") ~= value then
+    error(styleName .. " must contain one plain print-page label")
+  end
+  return '<BLOCK bb:type="PAGE_NUM">' .. value .. '</BLOCK>'
+end
+
 function Div(s, attr)
     local customStyle = getCustomStyle(attr)
     -- From docx-page-break.lua; FixPageBreak moves it onto the next block.
