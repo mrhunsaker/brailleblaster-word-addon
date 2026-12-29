@@ -67,14 +67,14 @@ Failed:
 End Sub
 
 Public Sub BBInsertPrintPageMarker(ByVal control As Object)
-    BBInsertPageMarker "BB Print Page Number", "[BB-PRINT-PAGE:", "print-page"
+    BBInsertPageMarker "BB Print Page Number", "print-page"
 End Sub
 
 Public Sub BBInsertReferencePageMarker(ByVal control As Object)
-    BBInsertPageMarker "BB Reference Page Number", "[BB-REFERENCE-PAGE:", "reference-page"
+    BBInsertPageMarker "BB Reference Page Number", "reference-page"
 End Sub
 
-Private Sub BBInsertPageMarker(ByVal styleName As String, ByVal prefix As String, ByVal markerKind As String)
+Private Sub BBInsertPageMarker(ByVal styleName As String, ByVal markerKind As String)
     Dim pageValue As String, markerText As String
     Dim insertAt As Long, markerRange As Range
 
@@ -83,7 +83,7 @@ Private Sub BBInsertPageMarker(ByVal styleName As String, ByVal prefix As String
 
     On Error GoTo Failed
     insertAt = Selection.Paragraphs(1).Range.Start
-    markerText = prefix & Trim$(pageValue) & "]"
+    markerText = Trim$(pageValue)
     ActiveDocument.Range(insertAt, insertAt).InsertBefore markerText & vbCr
     Set markerRange = ActiveDocument.Range(insertAt, insertAt + Len(markerText) + 1)
     markerRange.Paragraphs(1).Style = ActiveDocument.Styles(styleName)
@@ -123,10 +123,10 @@ Public Sub BBPreflight(ByVal control As Object)
     For Each p In ActiveDocument.Paragraphs
         If CStr(p.Style) = "BB Print Page Number" Then
             printMarkers = printMarkers + 1
-            If InStr(1, p.Range.Text, "[BB-PRINT-PAGE:", vbBinaryCompare) = 0 Then malformedMarkers = malformedMarkers + 1
+            If Not BBIsValidPageLabel(p.Range.Text) Then malformedMarkers = malformedMarkers + 1
         ElseIf CStr(p.Style) = "BB Reference Page Number" Then
             referenceMarkers = referenceMarkers + 1
-            If InStr(1, p.Range.Text, "[BB-REFERENCE-PAGE:", vbBinaryCompare) = 0 Then malformedMarkers = malformedMarkers + 1
+            If Not BBIsValidPageLabel(p.Range.Text) Then malformedMarkers = malformedMarkers + 1
         End If
         If InStr(1, p.Range.Text, Chr(12), vbBinaryCompare) > 0 Then
             If p.Next Is Nothing Then
@@ -147,6 +147,22 @@ Public Sub BBPreflight(ByVal control As Object)
              "Preflight is advisory. Validate the DOCX through Pandoc and BrailleBlaster."
     MsgBox report, vbInformation, "BrailleBlaster compatibility preflight"
 End Sub
+
+
+Private Function BBIsValidPageLabel(ByVal rawValue As String) As Boolean
+    Dim value As String, i As Long, codePoint As Long
+    value = Replace(Replace(rawValue, vbCr, ""), vbLf, "")
+    value = Trim$(value)
+    If Len(value) = 0 Then Exit Function
+    For i = 1 To Len(value)
+        codePoint = AscW(Mid$(value, i, 1))
+        If Not ((codePoint >= 48 And codePoint <= 57) Or _
+                (codePoint >= 65 And codePoint <= 90) Or _
+                (codePoint >= 97 And codePoint <= 122) Or _
+                codePoint = 45 Or codePoint = 46) Then Exit Function
+    Next i
+    BBIsValidPageLabel = True
+End Function
 
 Private Function BBCountPageFields(ByVal rng As Range) As Long
     Dim f As Field, fieldCode As String, firstToken As String
