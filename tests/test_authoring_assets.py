@@ -103,6 +103,9 @@ class AuthoringCatalogTests(unittest.TestCase):
         vba = (ROOT / "vba/modules/RibbonCallbacks.bas").read_text(encoding="utf-8")
         self.assertIn('markerText = Trim$(pageValue)', vba)
         self.assertIn('BBIsValidPageLabel(p.Range.Text)', vba)
+        self.assertIn('If CStr(p.Style) <> "BB Page Break First Paragraph" Then', vba)
+        self.assertNotIn('p.Next.Style', vba)
+        self.assertIn('If Not BBIsValidPageLabel(pageValue) Then', vba)
         self.assertNotIn('[BB-PRINT-PAGE:', vba)
         self.assertNotIn('[BB-REFERENCE-PAGE:', vba)
 
