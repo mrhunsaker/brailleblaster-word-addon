@@ -249,4 +249,4 @@ Report security issues privately; do not publish exploit details or confidential
 
 ## License
 
-Source code is provided under the [Mozilla Public License 2.0](LICENSE). Third-party dependencies and upstream BrailleBlaster resources remain subject to their own licenses and notices.
+Most original project code is provided under the [Mozilla Public License 2.0](LICENSE). The maintained BBX writer and copied BANA Word-friendly alias properties are derived from aphtech/brailleblaster at commit 438c5dfbca274f9150196a5417b8286a4fbdb709 and remain under GPL-3.0-only; see [the accompanying GPL license](bbx/LICENSE.GPL-3.0.txt). These files are separately licensed components and are not relicensed by the repository's root MPL-2.0 license. Other third-party dependencies and upstream resources remain subject to their own licenses and notices.
