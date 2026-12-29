@@ -303,6 +303,50 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
         self.assertNotIn("BB Print Page Number", etree.tostring(tree, encoding="unicode"))
         self.assertNotIn("BB Reference Page Number", etree.tostring(tree, encoding="unicode"))
 
+
+    def test_bana_prefixed_semantic_and_friendly_styles_emit_overrides(self):
+        import os
+        from lxml import etree
+
+        writer_path = Path(os.environ["BBX_LUA_PATH"])
+        examples = (
+            ("L1-3", "L1-3"),
+            ("P3-5", "P3-5"),
+            ("G5-7", "G5-7"),
+            ("E1-9", "E1-9"),
+            ("I3-7", "I3-7"),
+            ("T7-11", "T7-11"),
+            ("Box", "Box"),
+            ("Footnote", "Footnote"),
+            ("Attribution", "Attribution"),
+            ("Displayed Blocked Text", "Displayed Blocked Text"),
+            ("List 1", "L1-3"),
+            ("Poetry 2a", "P1-5"),
+        )
+        doc = Document()
+        for style_name, _ in examples:
+            if style_name not in doc.styles:
+                doc.styles.add_style(style_name, 1)
+            paragraph = doc.add_paragraph("Style fixture: " + style_name)
+            paragraph.style = style_name
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "bana-style-fixture.docx"
+            output = Path(directory) / "bana-style-fixture.bbx"
+            doc.save(source)
+            result = subprocess.run(
+                ["pandoc", "-f", "docx+styles+empty_paragraphs",
+                 f"--to={writer_path}", f"--output={output}", str(source)],
+                check=True, capture_output=True, text=True,
+            )
+            self.assertTrue(output.exists(), result.stdout + result.stderr)
+            tree = etree.parse(str(output))
+
+        ns = {"utd": "http://brailleblaster.org/ns/utd"}
+        actual = tree.xpath("//*[@utd:overrideStyle]/@utd:overrideStyle", namespaces=ns)
+        for _, expected_style in examples:
+            self.assertIn(expected_style, actual, (expected_style, actual))
+
     def test_omml_equations_reach_bbx_writer_as_mathml(self):
         import os
         from lxml import etree
