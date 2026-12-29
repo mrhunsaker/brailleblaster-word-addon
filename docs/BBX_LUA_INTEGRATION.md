@@ -11,7 +11,7 @@ The custom writer is `brailleblaster-core/src/main/dist/programData/pandoc/lua/b
 | Word paragraph style | Meaning | Proposed BBX output |
 | --- | --- | --- |
 | `BB Print Page Number` | A print-page indicator at the start of a print page | `<BLOCK bb:type="PAGE_NUM">value</BLOCK>` |
-| `BB Reference Page Number` | A page-number token within reference/TOC text | `<BLOCK bb:type="DEFAULT"><SPAN bb:type="PAGE_NUM">value</SPAN></BLOCK>` |
+| `BB Reference Page Number` | An alternate authoring style for a print-page number | `<BLOCK bb:type="PAGE_NUM">value</BLOCK>` |
 
 The mapping intentionally uses existing BBX types rather than inventing a new namespace or element. `BBX.BLOCK.PAGE_NUM` and `BBX.SPAN.PAGE_NUM` both exist in the current BBX model. The latter is already used for page-number spans in inline/TOC contexts, and the upgrader knows how to promote a default block containing only a page-number span to a page-number block.
 
@@ -53,7 +53,7 @@ Add these branches inside the existing `Div(s, attr)` function, immediately afte
     end
 ```
 
-This is a candidate patch, not yet a verified implementation. Before adopting it, verify Pandoc's exact `Div` input for a DOCX paragraph with each custom style. In particular, test whether `removeTags(s)` preserves escaped text and whether the reference style must be emitted as an inline span in an existing paragraph instead of a standalone block. If inline placement is required, use a dedicated Pandoc AST filter that replaces a styled marker paragraph/inline node in context; do not emit nested `BLOCK` elements.
+This is a candidate patch, not yet a verified implementation. Before adopting it, verify Pandoc's exact `Div` input for a DOCX paragraph with each custom style. In particular, test whether `removeTags(s)` preserves escaped text and whether page-label text needs XML escaping before insertion into BBX. Reject unexpected nested markup rather than emitting malformed BBX.
 
 ## Required end-to-end regression tests
 
@@ -61,7 +61,7 @@ Run the actual BrailleBlaster Pandoc command, including the production `bbx.lua`
 
 - A print marker containing `12` produces exactly one `BLOCK bb:type="PAGE_NUM"` with text `12`.
 - Roman labels such as `xii` and compound labels such as `A-3` survive unchanged.
-- A reference marker produces exactly one `SPAN bb:type="PAGE_NUM"` in the intended reference/TOC context.
+- Both marker styles produce exactly one `BLOCK bb:type="PAGE_NUM"`.
 - Markers are removed from their original style wrappers; no literal authoring prefix or private-use marker remains.
 - Empty markers fail clearly instead of creating empty page-number nodes.
 - Adjacent page markers, marker before a table, and marker after a native page break retain document order.
