@@ -45,10 +45,16 @@ def _int_attr(node: ET.Element | None, default: int = 0) -> int:
     if node is None:
         return default
     raw = node.get(qn("val"))
-    try:
-        return int(raw) if raw is not None else default
-    except ValueError:
+    if raw is None:
         return default
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ValueError(f"Invalid Word table grid value: {raw!r}") from exc
+    minimum = 1 if default == 1 else 0
+    if value < minimum:
+        raise ValueError(f"Word table grid value must be at least {minimum}: {value}")
+    return value
 
 def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[str, object]]]:
     root = ET.fromstring(xml_bytes)
