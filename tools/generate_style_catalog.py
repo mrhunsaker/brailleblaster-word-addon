@@ -35,6 +35,8 @@ def main() -> None:
     parser.add_argument("--style-defs", required=True, type=Path, help="Path to BANA.styleDefs.xml")
     parser.add_argument("--friendly-names", required=True, type=Path, help="Path to bana-styles.properties")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--source-commit", default="unrecorded", help="Upstream BrailleBlaster commit used for both input files")
+    parser.add_argument("--source-repository", default="aphtech/brailleblaster")
     args = parser.parse_args()
 
     root = ET.parse(args.style_defs).getroot()
@@ -64,6 +66,8 @@ def main() -> None:
 
     catalog = {
         "source": {
+            "repository": args.source_repository,
+            "commit": args.source_commit,
             "styleDefinitions": str(args.style_defs),
             "friendlyNames": str(args.friendly_names),
         },
@@ -78,6 +82,11 @@ def main() -> None:
                            and not PREFIXED_NUMERIC.fullmatch(n)],
         "friendlyNames": friendly,
         "styleProperties": definitions,
+        "requiredAddonStyles": [
+            "BB Page Break First Paragraph",
+            "BB Print Page Number",
+            "BB Reference Page Number",
+        ],
         "notes": [
             "Style names are exact DOCX custom style names; do not normalize or rename them.",
             "Friendly names are display labels only.",
