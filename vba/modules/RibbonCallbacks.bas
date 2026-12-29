@@ -3,6 +3,28 @@ Option Explicit
 
 Public gRibbon As Object
 
+' Custom Ribbon images are BMP files in a sibling folder named
+' BrailleBlasterRibbonIcons. LoadPicture supports BMP in desktop Word VBA.
+Public Function BBGetImage(ByVal control As Object) As stdole.IPictureDisp
+    Dim iconName As String, iconPath As String
+    Select Case CStr(control.Id)
+        Case "bbBreak": iconName = "bbBreak.bmp"
+        Case "bbPrint": iconName = "bbPrint.bmp"
+        Case "bbReference": iconName = "bbReference.bmp"
+        Case "bbTables": iconName = "bbTables.bmp"
+        Case "bbPreflight": iconName = "bbPreflight.bmp"
+        Case Else: Exit Function
+    End Select
+
+    If Len(ThisDocument.Path) = 0 Then Exit Function
+    iconPath = ThisDocument.Path & Application.PathSeparator & _
+               "BrailleBlasterRibbonIcons" & Application.PathSeparator & iconName
+    On Error Resume Next
+    Set BBGetImage = LoadPicture(iconPath)
+    On Error GoTo 0
+End Function
+
+
 Public Sub BBOnLoad(ByVal ribbon As Object)
     Set gRibbon = ribbon
 End Sub
