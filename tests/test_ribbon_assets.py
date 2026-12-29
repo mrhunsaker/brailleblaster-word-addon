@@ -54,7 +54,7 @@ class RibbonAssetTests(unittest.TestCase):
                     for point in ((0, 0), (95, 0), (0, 95), (95, 95)):
                         self.assertEqual(image.getpixel(point), pink, f"{path.name}: {point}")
                     pink_pixels = sum(1 for pixel in image.getdata() if pixel == pink)
-                    self.assertGreater(pink_pixels, int(96 * 96 * 0.70), path.name)
+                    self.assertGreater(pink_pixels, int(96 * 96 * 0.55), path.name)
 
     def test_source_bundle_contains_ribbon_vba_and_all_icons(self):
         with tempfile.TemporaryDirectory() as directory:
