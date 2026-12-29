@@ -33,9 +33,13 @@ jobs:
             --output /tmp/style-catalog.json
           diff -u ../catalog/style-catalog.json /tmp/style-catalog.json | head -160 || true
           cmp /tmp/style-catalog.json ../catalog/style-catalog.json
+      - name: Regenerate and verify embedded BBX BANA style map
+        run: |
+          python tools/generate_bbx_style_map.py
+          git diff --exit-code -- bbx/bbx.lua
       - name: Validate catalog, RibbonX, tables, Pandoc math, and BBX writer integration
         env:
-          BBX_LUA_PATH: ${{ github.workspace }}/brailleblaster/brailleblaster-core/src/main/dist/programData/pandoc/lua/bbx.lua
+          BBX_LUA_PATH: ${{ github.workspace }}/bbx/bbx.lua
           DOCX_PAGE_BREAK_LUA_PATH: ${{ github.workspace }}/brailleblaster/brailleblaster-core/src/main/dist/programData/pandoc/lua/docx-page-break.lua
         run: python -m unittest discover -s tests -v
       - name: Build documentation site

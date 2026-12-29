@@ -2,13 +2,13 @@
 
 ## Scope
 
-This document defines the proposed DOCX-to-BBX contract for the two page-number authoring styles. It is based on the BrailleBlaster importer and custom writer at upstream commit `438c5dfbca274f9150196a5417b8286a4fbdb709`. It is an integration specification, not a claim that the current released importer supports these markers.
+This document defines the DOCX-to-BBX contract for the page-number authoring styles and the project's expanded BANA style mapping. The maintained writer at bbx/bbx.lua is based on upstream BrailleBlaster commit 438c5dfbca274f9150196a5417b8286a4fbdb709. It is a project-side writer enhancement, not a claim that the stock BrailleBlaster distribution has been changed.
 
-The custom writer is `brailleblaster-core/src/main/dist/programData/pandoc/lua/bbx.lua`. The DOCX import command uses Pandoc's `docx+styles+empty_paragraphs` reader and passes Word custom paragraph styles to the writer as `Div` attributes. The existing writer's `Div` function already recognizes `BB Page Break` and `BB Empty Paragraph`, so the page-number styles should be handled there rather than by inserting visible sentinel strings into user content.
+The upstream writer is `brailleblaster-core/src/main/dist/programData/pandoc/lua/bbx.lua`; this project maintains a separately licensed working copy at `bbx/bbx.lua`. The DOCX import command uses Pandoc's `docx+styles+empty_paragraphs` reader and passes Word custom paragraph styles to the writer as `Div` attributes. The writer's `Div` function recognizes `BB Page Break` and `BB Empty Paragraph`, and now handles the two page-number styles as well.
 
-## Proposed style-to-BBX mapping
+## Writer-level style-to-BBX mapping
 
-| Word paragraph style | Meaning | Proposed BBX output |
+| Word paragraph style | Meaning | Writer BBX output |
 | --- | --- | --- |
 | `BB Print Page Number` | A print-page indicator at the start of a print page | `<BLOCK bb:type="PAGE_NUM">value</BLOCK>` |
 | `BB Reference Page Number` | An alternate authoring style for a print-page number | `<BLOCK bb:type="PAGE_NUM">value</BLOCK>` |
@@ -24,36 +24,24 @@ Both authoring styles represent the same semantic object: an explicit print-page
 5. A marker must not contain multiple paragraphs, a table, an image, or an equation.
 6. Do not infer page numbers from Word's `PAGE` field during import. Field results may be stale; use explicit, verified values after final pagination.
 
-## Proposed `bbx.lua` implementation
+## Maintained bbx.lua implementation
 
-Add this branch inside the existing `Div(s, attr)` function, immediately after the existing `BB Page Break` and `BB Empty Paragraph` branches. Reuse the existing `getCustomStyle` helper and `removeGenericTags` function. The page-number text must be extracted from the Pandoc-rendered block rather than copied from an untrusted attribute. The add-in CI now injects this candidate branch into a temporary copy of the pinned production writer and checks the resulting BBX XML; it does not modify the upstream writer.
+The project now maintains a working copy at bbx/bbx.lua. It contains the page-marker branch and a generated BANA style map. For a recognized style, the writer attaches utd:overrideStyle to the outer BBX node and preserves the node's existing bb:type. Default paragraph blocks become bb:type="STYLE". The generic mapping covers ordinary paragraphs, list items, containers, and inline nodes. Numeric indent styles, list paragraph handling, page breaks, and page-number markers continue to use dedicated paths.
 
-```lua
-    local function pageNumberBlock(s, styleName)
-      local value = removeGenericTags(s)
-      value = string.gsub(value, "^%s+", "")
-      value = string.gsub(value, "%s+$", "")
-      -- Accept common print labels (12, xii, A-3); reject markup,
-      -- whitespace, and characters that could corrupt the BBX XML.
-      if value == "" or string.match(value, "^[A-Za-z0-9%.%-]+$") == nil then
-        error(styleName .. " must contain one plain print-page label")
-      end
-      return '<BLOCK bb:type="PAGE_NUM">' .. value .. '</BLOCK>'
-    end
+The generated map covers all 332 active names in catalog/style-catalog.json and Word-friendly aliases from catalog/bana-styles.properties. The reserved DEFAULT and none names intentionally remain no-ops. Regenerate and verify it with:
 
-    if customStyle == "BB Print Page Number" then
-      return pageNumberBlock(s, customStyle)
-    end
-    if customStyle == "BB Reference Page Number" then
-      return pageNumberBlock(s, customStyle)
-    end
-```
+~~~sh
+python tools/generate_bbx_style_map.py
+python -m unittest tests.test_bbx_style_coverage -v
+~~~
 
-This is a candidate patch, not yet a verified implementation. Before adopting it, verify Pandoc's exact `Div` input for a DOCX paragraph with each custom style. The candidate deliberately accepts only ASCII letters, digits, periods, and hyphens. Verify this label grammar against actual print-page conventions before enabling it. Because accepted characters exclude XML metacharacters, the returned text cannot inject BBX markup. Empty labels and unexpected inline markup must fail rather than produce malformed BBX.
+The page-number mapping accepts only ASCII letters, digits, periods, and hyphens. Empty labels or labels containing unexpected markup fail rather than emit a malformed BBX node. The exact label grammar should still be checked against representative production print documents.
+
+The maintained writer is exercised directly by the Pandoc integration tests. The upstream BrailleBlaster writer remains untouched; the project file must be copied into the personal build only at the planned late stage, followed by full application validation.
 
 ## Required end-to-end regression tests
 
-Run the actual BrailleBlaster Pandoc command, including the production `bbx.lua` and the same post-writer fixers. Assert the resulting XML, not only Pandoc JSON:
+Run Pandoc 3 against the maintained project writer and, in the personal BrailleBlaster build, repeat the same fixtures through the production importer and post-writer fixers. Assert the resulting XML, not only Pandoc JSON:
 
 - A marker in either style containing `12` produces exactly one `BLOCK bb:type="PAGE_NUM"` with text `12`.
 - Arabic, Roman, and compound labels such as `12`, `xii`, and `A-3` survive unchanged.
@@ -68,10 +56,10 @@ Run the actual BrailleBlaster Pandoc command, including the production `bbx.lua`
 ## Integration order
 
 1. Confirm the accepted page-label grammar against representative print documents.
-2. Add the custom-style branches to the personal build's `bbx.lua` (last-stage customization, as planned).
+2. After the Word authoring and importer contracts are stable, copy the reviewed bbx/bbx.lua into the personal build as the last-stage customization.
 3. Add the end-to-end fixtures and assertions to the personal BrailleBlaster build.
 4. Verify the imported BBX opens in BrailleBlaster, that page-number navigation/formatting recognizes the nodes, and that a save/reopen round trip preserves them.
-5. Only then update the Word add-in documentation from “proposed authoring marker” to “supported importer mapping”.
+5. Only then describe the page-marker mapping as end-to-end supported; retain the distinction between this project writer and the unchanged stock importer.
 
 ## Upstream implementation facts used
 

@@ -230,7 +230,7 @@ class PandocCustomStyleTests(unittest.TestCase):
     "Set BBX_LUA_PATH and DOCX_PAGE_BREAK_LUA_PATH to a BrailleBlaster checkout",
 )
 class BrailleBlasterBbxWriterTests(unittest.TestCase):
-    """Run the pinned production BBX writer with only the proposed marker branch injected."""
+    """Run the repository BANA-enhanced writer with the pinned page-break filter."""
 
     def test_print_page_styles_emit_bbx_page_num_blocks(self):
         import os
@@ -239,25 +239,8 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
         writer_path = Path(os.environ["BBX_LUA_PATH"])
         page_break_filter = Path(os.environ["DOCX_PAGE_BREAK_LUA_PATH"])
         original = writer_path.read_text(encoding="utf-8")
-        anchor = '''    if customStyle == "BB Empty Paragraph" then
-      return '<bb:emptyParagraph />'
-    end
-'''
-        self.assertIn(anchor, original, "Upstream bbx.lua changed; re-check Div insertion point")
-        branch = anchor + '''
-    -- Add-in integration under test: both Word styles mean print-page labels.
-    if customStyle == "BB Print Page Number"
-      or customStyle == "BB Reference Page Number" then
-      local value = removeGenericTags(s)
-      value = string.gsub(value, "^%s+", "")
-      value = string.gsub(value, "%s+$", "")
-      if value == "" or string.match(value, "^[A-Za-z0-9%.%-]+$") == nil then
-        error(customStyle .. " must contain one plain print-page label")
-      end
-      return '<BLOCK bb:type="PAGE_NUM">' .. value .. '</BLOCK>'
-    end
-'''
-        patched = original.replace(anchor, branch, 1)
+        self.assertIn('customStyle == "BB Print Page Number"', original)
+        self.assertIn('customStyle == "BB Reference Page Number"', original)
 
         doc = Document()
         examples = (
@@ -279,7 +262,6 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "page-markers.docx"
-            lua = root / "bbx-page-markers.lua"
             output = root / "page-markers.bbx"
             doc.save(source)
             # Mirror DocxPageBreaks.markPageBreaks: Pandoc drops native w:br
@@ -299,11 +281,10 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
                         )
                         data = xml.encode("utf-8")
                     marked_docx.writestr(entry, data)
-            lua.write_text(patched, encoding="utf-8")
             result = subprocess.run(
                 [
                     "pandoc", "-f", "docx+styles+empty_paragraphs",
-                    f"--lua-filter={page_break_filter}", f"--to={lua}",
+                    f"--lua-filter={page_break_filter}", f"--to={writer_path}",
                     f"--output={output}", str(marked_source),
                 ],
                 check=True, capture_output=True, text=True,
@@ -321,6 +302,71 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
         self.assertLess(document_order.index(breaks[0]), document_order.index(page_nodes[1]))
         self.assertNotIn("BB Print Page Number", etree.tostring(tree, encoding="unicode"))
         self.assertNotIn("BB Reference Page Number", etree.tostring(tree, encoding="unicode"))
+
+
+    def test_page_marker_rejects_invalid_label_characters(self):
+        import os
+
+        writer_path = Path(os.environ["BBX_LUA_PATH"])
+        doc = Document()
+        style_name = "BB Print Page Number"
+        if style_name not in doc.styles:
+            doc.styles.add_style(style_name, 1)
+        paragraph = doc.add_paragraph("12/3")
+        paragraph.style = style_name
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "invalid-page-marker.docx"
+            doc.save(source)
+            result = subprocess.run(
+                ["pandoc", "-f", "docx+styles+empty_paragraphs",
+                 f"--to={writer_path}", str(source)],
+                capture_output=True, text=True,
+            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must contain one plain print-page label", result.stderr)
+
+    def test_bana_prefixed_semantic_and_friendly_styles_emit_overrides(self):
+        import os
+        from lxml import etree
+
+        writer_path = Path(os.environ["BBX_LUA_PATH"])
+        examples = (
+            ("L1-3", "L1-3"),
+            ("P3-5", "P3-5"),
+            ("G5-7", "G5-7"),
+            ("E1-9", "E1-9"),
+            ("I3-7", "I3-7"),
+            ("T7-11", "T7-11"),
+            ("Box", "Box"),
+            ("Footnote", "Footnote"),
+            ("Attribution", "Attribution"),
+            ("Displayed Blocked Text", "Displayed Blocked Text"),
+            ("List 1", "L1-3"),
+            ("Poetry 2a", "P1-5"),
+        )
+        doc = Document()
+        for style_name, _ in examples:
+            if style_name not in doc.styles:
+                doc.styles.add_style(style_name, 1)
+            paragraph = doc.add_paragraph("Style fixture: " + style_name)
+            paragraph.style = style_name
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "bana-style-fixture.docx"
+            output = Path(directory) / "bana-style-fixture.bbx"
+            doc.save(source)
+            result = subprocess.run(
+                ["pandoc", "-f", "docx+styles+empty_paragraphs",
+                 f"--to={writer_path}", f"--output={output}", str(source)],
+                check=True, capture_output=True, text=True,
+            )
+            self.assertTrue(output.exists(), result.stdout + result.stderr)
+            tree = etree.parse(str(output))
+
+        ns = {"utd": "http://brailleblaster.org/ns/utd"}
+        actual = tree.xpath("//*[@utd:overrideStyle]/@utd:overrideStyle", namespaces=ns)
+        for _, expected_style in examples:
+            self.assertIn(expected_style, actual, (expected_style, actual))
 
     def test_omml_equations_reach_bbx_writer_as_mathml(self):
         import os
