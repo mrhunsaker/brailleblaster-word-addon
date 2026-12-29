@@ -293,7 +293,7 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
                     if entry.filename == "word/document.xml":
                         xml = data.decode("utf-8")
                         xml = re.sub(
-                            r'<w:br\\b[^>]*\\bw:type="page"[^>]*/>',
+                            r'<w:br\b[^>]*\bw:type="page"[^>]*/>',
                             '<w:t>&#xE000;BBPAGEBREAK&#xE000;</w:t>',
                             xml,
                         )
