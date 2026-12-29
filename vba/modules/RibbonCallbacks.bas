@@ -80,6 +80,10 @@ Private Sub BBInsertPageMarker(ByVal styleName As String, ByVal markerKind As St
 
     pageValue = InputBox("Place the cursor in the first paragraph on the page, then enter its literal " & markerKind & " value:", "BrailleBlaster")
     If Len(Trim$(pageValue)) = 0 Then Exit Sub
+    If Not BBIsValidPageLabel(pageValue) Then
+        MsgBox "Enter one page label using only letters, digits, periods, or hyphens.", vbExclamation, "BrailleBlaster"
+        Exit Sub
+    End If
 
     On Error GoTo Failed
     insertAt = Selection.Paragraphs(1).Range.Start
@@ -129,9 +133,7 @@ Public Sub BBPreflight(ByVal control As Object)
             If Not BBIsValidPageLabel(p.Range.Text) Then malformedMarkers = malformedMarkers + 1
         End If
         If InStr(1, p.Range.Text, Chr(12), vbBinaryCompare) > 0 Then
-            If p.Next Is Nothing Then
-                unmarked = unmarked + 1
-            ElseIf CStr(p.Next.Style) <> "BB Page Break First Paragraph" Then
+            If CStr(p.Style) <> "BB Page Break First Paragraph" Then
                 unmarked = unmarked + 1
             End If
         End If
