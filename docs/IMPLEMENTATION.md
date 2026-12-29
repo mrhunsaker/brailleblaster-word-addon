@@ -28,7 +28,7 @@ Both `BB Print Page Number` and `BB Reference Page Number` mean an explicit prin
 
 The add-in CI checks the proposed mapping by injecting the candidate `Div` branch into a temporary copy of the pinned production `bbx.lua` and asserting the emitted BBX `BLOCK PAGE_NUM` nodes. It also runs the production `docx-page-break.lua` filter and mirrors the upstream `DocxPageBreaks` OOXML preprocessing so page-break ordering can be regression-tested. This validates the Lua writer contract, not the Java `FixPageBreak` post-processing step in the full desktop application.
 
-The marker insertion command places a separate marker paragraph immediately before the current paragraph. Place the cursor in the first content paragraph on the relevant print page before invoking it. The add-in does not automatically convert or relocate Word `PAGE` fields from headers/footers: remove those fields and insert body markers with page values verified against the final paginated document. Recheck after edits because adding markers can change pagination.
+The marker insertion command places a separate marker paragraph immediately before the current body paragraph. Page-break and page-marker commands reject header/footer and table-cell selections. If a print page begins with a table, first create a body paragraph immediately before that table and insert the marker there. Place the cursor in the first content paragraph on the relevant print page before invoking the command. The add-in does not automatically convert or relocate Word `PAGE` fields from headers/footers: remove those fields and insert body markers with page values verified against the final paginated document. Recheck after edits because adding markers can change pagination.
 
 ## Tables
 
