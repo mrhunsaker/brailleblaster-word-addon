@@ -13,7 +13,7 @@ This branch establishes a Windows-first VBA/Ribbon foundation:
 - Explicit print-page and reference-page authoring markers in the document body; these are not yet imported as BBX page numbers.
 - Table and math preflight checks, plus a Pandoc 3 OMML integration test for fractions, radicals, and superscripts.
 
-The repository contains reviewable source files, not compiled `.dotm` or `.dotx` files. See [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for assembly instructions and limitations.
+The repository contains reviewable source files, not compiled `.dotm` or `.dotx` files. See [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for assembly instructions and limitations, and [docs/BBX_LUA_INTEGRATION.md](docs/BBX_LUA_INTEGRATION.md) for the proposed page-number mapping into BrailleBlaster's existing BBX page-number types.
 
 ## Compatibility contract
 
