@@ -1,29 +1,240 @@
 # BrailleBlaster Word Add-in
 
-A Word authoring toolkit for creating DOCX documents that import predictably into BrailleBlaster through Pandoc 3 and the BrailleBlaster BBX filters.
+[![Validate authoring assets](https://github.com/mrhunsaker/brailleblaster-word-addon/actions/workflows/validate.yml/badge.svg?branch=feature/authoring-addin-foundation)](https://github.com/mrhunsaker/brailleblaster-word-addon/actions/workflows/validate.yml)
+[![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-blue.svg)](LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-Zensical%20%2B%20Catppuccin-cba6f7.svg)](docs/index.md)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Word-0078D4.svg?logo=microsoftword&logoColor=white)](docs/getting-started.md)
+[![Python](https://img.shields.io/badge/Python-3.x-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 
-## Current implementation
+A Windows-first Microsoft Word authoring toolkit for preparing DOCX documents for import into BrailleBlaster through Pandoc 3 and BrailleBlaster's BBX conversion pipeline.
 
-This branch establishes a Windows-first VBA/Ribbon foundation:
+The project focuses on **semantic document structure**: exact paragraph style names, native page breaks, explicit body page labels, rectangular tables, and native Word equations. Visual similarity in Word is not sufficient evidence that a document will import correctly.
 
-- Complete generated BANA paragraph-style catalog: 26 plain numeric styles, 216 prefixed styles across six families, and 90 semantic styles.
-- Ribbon galleries for all catalogued prefixed and semantic styles, in addition to the dedicated 26-style numeric dropdown; automated tests verify the Ribbon and VBA callbacks map back to the exact catalog style names.
-- Ribbon controls for numeric indent styles, pagination markers, table checks, and compatibility preflight.
-- Five custom 96×96 BMP toolbar icons: black Braille-dot/functional line art on a pink tile, loaded by the `BBGetImage` VBA callback. CI generates and packages the icons with the Ribbon XML and VBA source.
-- Commands for inserting a real page break and marking the first paragraph after it; native Word page breaks are supported by BrailleBlaster's existing DOCX import pipeline.
-- Explicit print-page and reference-page authoring markers in the document body; these are not yet imported as BBX page numbers.
-- Table and math preflight checks, plus Pandoc 3 OMML coverage for eight equation forms (fraction, radical, superscript, matrix, cases, integral, summation, and accented Greek) and BBX MathML writer integration.
+> [!IMPORTANT]
+> This branch is an implementation foundation, not a production-ready signed Word add-in. It contains RibbonX and VBA source, generated toolbar assets, Python utilities, tests, and documentation. It does not contain a compiled `.dotm`/`.dotx`, and the complete workflow still requires validation in desktop Word and the target BrailleBlaster build.
 
-CI validates the Ribbon image callback and generated BMP palette/dimensions, then publishes a `brailleblaster-word-ribbon-assets` artifact containing the source bundle and icon files. The repository contains reviewable source files, not compiled `.dotm` or `.dotx` files. See [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for assembly instructions and limitations, and [docs/BBX_LUA_INTEGRATION.md](docs/BBX_LUA_INTEGRATION.md) for the proposed page-number mapping into BrailleBlaster's existing BBX page-number types.
+## Contents
 
-## Compatibility contract
+- [What is implemented](#what-is-implemented)
+- [Compatibility and support boundaries](#compatibility-and-support-boundaries)
+- [Quick start](#quick-start)
+- [Repository structure](#repository-structure)
+- [Documentation](#documentation)
+- [Testing and CI](#testing-and-ci)
+- [Known limitations](#known-limitations)
+- [Security and contribution policies](#security-and-contribution-policies)
+- [License](#license)
 
-DOCX is a constrained interchange format. Visual appearance alone is not sufficient: style names, page breaks, equations, and table structures must survive Pandoc's DOCX reader. Prefer explicit named styles and body markers over headers, footers, floating objects, or direct visual formatting.
+## What is implemented
 
-## Project status
+### BANA style catalog and Ribbon galleries
 
-Initial implementation foundation. End-to-end behavior must be verified against the supported Pandoc 3 version and BrailleBlaster import pipeline before production use.
+The generated `catalog/style-catalog.json` snapshot contains **332 active upstream styles** from the pinned BrailleBlaster BANA definitions:
+
+| Style category | Count | Word UI |
+|---|---:|---|
+| Plain numeric indent styles | 26 | Dedicated numeric dropdown |
+| Prefixed numeric styles | 216 | Galleries for six prefix families |
+| Semantic styles | 90 | Semantic style gallery |
+| **Total** | **332** | |
+
+The six prefixed families are `L`, `I`, `E`, `P`, `G`, and `T`. Exact custom style names are retained. Friendly names are display labels only and must not replace the underlying Word style name.
+
+The catalog is generated from the upstream repository `aphtech/brailleblaster` at commit `438c5dfbca274f9150196a5417b8286a4fbdb709`. Two style definitions found only inside XML comments are intentionally excluded.
+
+### Word Ribbon and toolbar assets
+
+The Ribbon source is defined in `ribbon/customUI.xml`; callbacks live in `vba/modules/RibbonCallbacks.bas`. It exposes style galleries and controls for:
+
+- inserting a native page break and marking the following paragraph;
+- inserting print-page and reference-page body markers;
+- auditing table structure;
+- running a compatibility preflight.
+
+Five 96 × 96 BMP icons are generated by Pillow. Each uses black Braille-associated functional line art on a pink `#F4A7C8` background: page break, print-page marker, reference marker, table grid, and document preflight. The `BBGetImage` callback loads the images from a `BrailleBlasterRibbonIcons` folder beside the `.dotm`.
+
+Build the source bundle and icons:
+
+```sh
+python -m pip install python-docx pillow
+python tools/package_ribbon_assets.py --output dist
+```
+
+Outputs:
+- `dist/BrailleBlasterRibbonIcons/*.bmp`
+- `dist/BrailleBlasterWordRibbonSourceBundle.zip`
+
+The ZIP contains Ribbon XML, VBA source, install instructions, implementation notes, and icons. It is **not** a compiled Word template. See [Ribbon and toolbar documentation](docs/ribbon.md).
+
+### Pagination
+
+The add-in inserts native Word page breaks and applies `BB Page Break First Paragraph` to the following paragraph as an authoring cue.
+
+The pinned BrailleBlaster importer already has a native DOCX page-break path: its DOCX preprocessor recognizes `w:br w:type="page"` and active `w:pageBreakBefore` properties, the `docx-page-break.lua` filter emits BBX page-break nodes, and `FixPageBreak` applies new-page-before behavior.
+
+The add-in also provides `BB Print Page Number` and `BB Reference Page Number` body styles. **These are not supported by the stock importer yet.** A candidate `bbx.lua` mapping to `BLOCK PAGE_NUM` is documented and tested by injecting it into a temporary writer copy; the upstream writer is not modified. The mapping remains a late-stage change for the personal BrailleBlaster build.
+
+### Tables
+
+Tables are expected to be simple rectangular grids with no merged cells and no nested tables. The VBA Ribbon command audits table structure.
+
+`tools/normalize_docx_tables.py` can normalize a copy of a DOCX by removing horizontal/vertical merge semantics, expanding horizontal spans into blank cells, and padding rows. It rejects nested tables and emits a JSON review report. This is structural normalization, not semantic reconstruction: human review of every normalized table is mandatory.
+
+```sh
+python tools/normalize_docx_tables.py source.docx normalized.docx --report table-review.json
+```
+
+The original file is never overwritten.
+
+### Mathematics
+
+The authoring contract requires native Word equation objects encoded as OMML. The Pandoc fixture covers eight forms: fraction, square root, superscript, matrix, cases, integral, summation, and accented Greek symbol.
+
+Tests assert that Pandoc produces Math AST nodes and that the pinned production `bbx.lua` writer emits MathML inline nodes. They do **not** execute BrailleBlaster's Kotlin `FixMathML` stage or validate downstream MathCAT/Liblouis translation.
+
+## Compatibility and support boundaries
+
+| Component | Current evidence | Boundary |
+|---|---|---|
+| Word RibbonX/VBA | Source and static callback tests | Live desktop Word runtime and compiled template remain unverified |
+| BANA catalog | Regenerated against pinned upstream source | Update pin only with deliberate compatibility review |
+| Native page breaks | Pinned importer preprocessing/filter contract | Validate final pagination in the target application |
+| Print/reference labels | Candidate Lua mapping and injected-writer test | Not supported by stock importer |
+| Tables | OOXML normalizer and Pandoc rectangular-cell test | Editorial meaning requires human review |
+| Math | Eight OMML forms through Pandoc and BBX writer | Downstream braille math translation not covered |
+| CI | Catalog, unit/integration tests, Ribbon packaging | Does not replace end-to-end application validation |
+
+The pinned upstream baseline is `aphtech/brailleblaster` commit `438c5dfbca274f9150196a5417b8286a4fbdb709`. CI checks out this exact commit for reproducibility.
+
+## Quick start
+
+### Python utilities and tests
+
+```sh
+git clone https://github.com/mrhunsaker/brailleblaster-word-addon.git
+cd brailleblaster-word-addon
+git switch feature/authoring-addin-foundation
+
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS/Linux:
+# source .venv/bin/activate
+
+python -m pip install --upgrade pip
+python -m pip install python-docx pillow
+python -m unittest discover -s tests -v
+```
+
+Install Pandoc 3 separately for the full DOCX/Pandoc integration tests. The GitHub Actions workflow provisions Pandoc and the pinned BrailleBlaster source checkout.
+
+### Assemble the Word Ribbon
+
+1. Create and save a blank Word macro-enabled template as `BrailleBlasterAuthoring.dotm`.
+2. Import `vba/modules/RibbonCallbacks.bas` into the template's VBA project.
+3. Add `ribbon/customUI.xml` with a trusted RibbonX editor.
+4. Run `python tools/package_ribbon_assets.py --output dist`.
+5. Copy `dist/BrailleBlasterRibbonIcons` beside the `.dotm`.
+6. Reopen Word and verify the Ribbon, callbacks, icons, and preflight commands.
+
+Only enable macros in templates you have reviewed and trust. Do not weaken Word's global macro security settings.
+
+## Documentation
+
+The full documentation site is authored in Markdown, configured using the MkDocs `mkdocs.yml` format, and built with Zensical and the Catppuccin Zensical theme.
+
+Install and serve locally:
+
+```sh
+python -m pip install -r requirements-docs.txt
+zensical serve
+```
+
+Build the static site:
+
+```sh
+zensical build
+```
+
+The `catppuccin-zensical` package currently targets Zensical; the project uses MkDocs-compatible configuration syntax but documents Zensical as the site generator.
+
+Start at [docs/index.md](docs/index.md). The docs include setup, authoring workflow, the BANA catalog, pagination, tables, mathematics, Ribbon assets, importer architecture, known limitations, testing, security, code of conduct, contributing, and release readiness.
+
+## Repository structure
+
+```text
+.
+├── catalog/
+│   ├── style-catalog.json
+│   └── README.md
+├── docs/
+│   ├── index.md
+│   ├── getting-started.md
+│   ├── authoring-guide.md
+│   ├── style-catalog.md
+│   ├── pagination.md
+│   ├── tables.md
+│   ├── mathematics.md
+│   ├── ribbon.md
+│   ├── importer-contract.md
+│   ├── implementation.md
+│   ├── testing.md
+│   ├── known-limitations.md
+│   ├── security.md
+│   ├── code-of-conduct.md
+│   ├── contributing.md
+│   ├── changelog.md
+│   ├── release-readiness.md
+│   └── BBX_LUA_INTEGRATION.md
+├── ribbon/customUI.xml
+├── vba/modules/RibbonCallbacks.bas
+├── tools/
+│   ├── generate_style_catalog.py
+│   ├── normalize_docx_tables.py
+│   ├── build_ribbon_icons.py
+│   └── package_ribbon_assets.py
+├── tests/
+├── mkdocs.yml
+├── requirements-docs.txt
+└── .github/workflows/validate.yml
+```
+
+## Testing and CI
+
+Run locally:
+
+```sh
+python -m unittest discover -s tests -v
+python tools/package_ribbon_assets.py --output dist
+zensical build
+```
+
+GitHub Actions checks the pinned catalog snapshot, executes the unit and DOCX/Pandoc/BBX integration tests, builds the Ribbon source bundle, and uploads the `brailleblaster-word-ribbon-assets` artifact. The documentation site is also built in CI.
+
+A green CI run is not proof of live Word behavior, full BrailleBlaster post-processing, final braille pagination, or correct braille math translation. Those checks are required before production use.
+
+## Known limitations
+
+- No compiled `.dotm` or `.dotx` is committed.
+- No live desktop Word validation is automated.
+- The image callback expects an adjacent `BrailleBlasterRibbonIcons` folder.
+- Header/footer `PAGE` field migration is not implemented.
+- Print/reference page marker import requires a personal-build `bbx.lua` customization and end-to-end tests.
+- Table normalization can change semantics; manual review is mandatory.
+- Math coverage stops at the Pandoc/BBX writer boundary.
+- The add-in is not an accessibility conformance checker or a substitute for qualified braille review.
+
+See [Known limitations](docs/known-limitations.md) and the [release-readiness checklist](docs/release-readiness.md).
+
+## Security and contribution policies
+
+- [Security policy](SECURITY.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+
+Report security issues privately; do not publish exploit details or confidential DOCX content in public issues.
 
 ## License
 
-Mozilla Public License 2.0. See [LICENSE](LICENSE).
+Source code is provided under the [Mozilla Public License 2.0](LICENSE). Third-party dependencies and upstream BrailleBlaster resources remain subject to their own licenses and notices.
