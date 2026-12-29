@@ -230,7 +230,7 @@ class PandocCustomStyleTests(unittest.TestCase):
     "Set BBX_LUA_PATH and DOCX_PAGE_BREAK_LUA_PATH to a BrailleBlaster checkout",
 )
 class BrailleBlasterBbxWriterTests(unittest.TestCase):
-    """Run the pinned production BBX writer with only the proposed marker branch injected."""
+    """Run the repository BANA-enhanced writer with the pinned page-break filter."""
 
     def test_print_page_styles_emit_bbx_page_num_blocks(self):
         import os
@@ -239,25 +239,8 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
         writer_path = Path(os.environ["BBX_LUA_PATH"])
         page_break_filter = Path(os.environ["DOCX_PAGE_BREAK_LUA_PATH"])
         original = writer_path.read_text(encoding="utf-8")
-        anchor = '''    if customStyle == "BB Empty Paragraph" then
-      return '<bb:emptyParagraph />'
-    end
-'''
-        self.assertIn(anchor, original, "Upstream bbx.lua changed; re-check Div insertion point")
-        branch = anchor + '''
-    -- Add-in integration under test: both Word styles mean print-page labels.
-    if customStyle == "BB Print Page Number"
-      or customStyle == "BB Reference Page Number" then
-      local value = removeGenericTags(s)
-      value = string.gsub(value, "^%s+", "")
-      value = string.gsub(value, "%s+$", "")
-      if value == "" or string.match(value, "^[A-Za-z0-9%.%-]+$") == nil then
-        error(customStyle .. " must contain one plain print-page label")
-      end
-      return '<BLOCK bb:type="PAGE_NUM">' .. value .. '</BLOCK>'
-    end
-'''
-        patched = original.replace(anchor, branch, 1)
+        self.assertIn('customStyle == "BB Print Page Number"', original)
+        self.assertIn('customStyle == "BB Reference Page Number"', original)
 
         doc = Document()
         examples = (
@@ -279,7 +262,6 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "page-markers.docx"
-            lua = root / "bbx-page-markers.lua"
             output = root / "page-markers.bbx"
             doc.save(source)
             # Mirror DocxPageBreaks.markPageBreaks: Pandoc drops native w:br
@@ -299,11 +281,10 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
                         )
                         data = xml.encode("utf-8")
                     marked_docx.writestr(entry, data)
-            lua.write_text(patched, encoding="utf-8")
             result = subprocess.run(
                 [
                     "pandoc", "-f", "docx+styles+empty_paragraphs",
-                    f"--lua-filter={page_break_filter}", f"--to={lua}",
+                    f"--lua-filter={page_break_filter}", f"--to={writer_path}",
                     f"--output={output}", str(marked_source),
                 ],
                 check=True, capture_output=True, text=True,
