@@ -1,5 +1,7 @@
 import json
 import pathlib
+import subprocess
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -35,6 +37,43 @@ class AuthoringCatalogTests(unittest.TestCase):
         self.assertEqual(
             set(catalog["requiredAddonStyles"]),
             {"BB Page Break First Paragraph", "BB Print Page Number", "BB Reference Page Number"},
+        )
+
+    def test_style_generator_parses_attributed_styles_and_keeps_addon_styles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = pathlib.Path(directory)
+            xml = temp / "styles.xml"
+            properties = temp / "names.properties"
+            output = temp / "catalog.json"
+            xml.write_text(
+                '<styleDefinitions>'
+                '<style baseStyle="List Item"><id>list/l1-3</id><name>L1-3</name><indent>2</indent></style>'
+                '<style><id>body</id><name>Body Text</name></style>'
+                '<style><id>plain</id><name>1-3</name></style>'
+                '</styleDefinitions>',
+                encoding="utf-8",
+            )
+            properties.write_text("L1-3=List 1\\n", encoding="utf-8")
+            subprocess.run(
+                [
+                    "python", str(ROOT / "tools/generate_style_catalog.py"),
+                    "--style-defs", str(xml),
+                    "--friendly-names", str(properties),
+                    "--output", str(output),
+                    "--source-commit", "test-commit",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            generated = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(generated["source"]["commit"], "test-commit")
+        self.assertEqual(generated["prefixedIndentFamilies"]["L"], ["L1-3"])
+        self.assertEqual(generated["numericIndentStyles"], ["1-3"])
+        self.assertEqual(generated["friendlyNames"]["L1-3"], "List 1")
+        self.assertEqual(
+            generated["requiredAddonStyles"],
+            ["BB Page Break First Paragraph", "BB Print Page Number", "BB Reference Page Number"],
         )
 
 
