@@ -31,6 +31,7 @@ jobs:
             --friendly-names brailleblaster-core/src/main/dist/programData/lang/bana-styles.properties \
             --source-commit 438c5dfbca274f9150196a5417b8286a4fbdb709 \
             --output /tmp/style-catalog.json
+          diff -u ../catalog/style-catalog.json /tmp/style-catalog.json | head -160 || true
           cmp /tmp/style-catalog.json ../catalog/style-catalog.json
       - name: Validate catalog, RibbonX, tables, Pandoc math, and BBX writer integration
         env:
