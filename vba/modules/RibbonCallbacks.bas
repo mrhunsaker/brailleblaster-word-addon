@@ -55,7 +55,6 @@ End Function
 Public Sub BBInsertPageBreak(ByVal control As Object)
     On Error GoTo Failed
     Selection.InsertBreak Type:=wdPageBreak
-    Selection.MoveRight Unit:=wdCharacter, Count:=1
     Selection.Paragraphs(1).Style = "BB Page Break First Paragraph"
     Exit Sub
 Failed:
@@ -71,14 +70,18 @@ Public Sub BBInsertReferencePageMarker(ByVal control As Object)
 End Sub
 
 Private Sub BBInsertPageMarker(ByVal styleName As String, ByVal prefix As String, ByVal markerKind As String)
-    Dim pageValue As String
-    pageValue = InputBox("Enter the literal " & markerKind & " value:", "BrailleBlaster")
+    Dim pageValue As String, markerText As String
+    Dim insertAt As Long, markerRange As Range
+
+    pageValue = InputBox("Place the cursor in the first paragraph on the page, then enter its literal " & markerKind & " value:", "BrailleBlaster")
     If Len(Trim$(pageValue)) = 0 Then Exit Sub
+
     On Error GoTo Failed
-    Selection.Collapse Direction:=wdCollapseStart
-    Selection.TypeText Text:=prefix & Trim$(pageValue) & "]"
-    Selection.Paragraphs(1).Style = styleName
-    Selection.TypeParagraph
+    insertAt = Selection.Paragraphs(1).Range.Start
+    markerText = prefix & Trim$(pageValue) & "]"
+    ActiveDocument.Range(insertAt, insertAt).InsertBefore markerText & vbCr
+    Set markerRange = ActiveDocument.Range(insertAt, insertAt + Len(markerText) + 1)
+    markerRange.Paragraphs(1).Style = ActiveDocument.Styles(styleName)
     Exit Sub
 Failed:
     MsgBox "Could not insert marker. Confirm that the paragraph style '" & styleName & "' exists.", vbExclamation, "BrailleBlaster"
@@ -92,7 +95,7 @@ Public Sub BBCheckTables(ByVal control As Object)
                  "; uniform grid=" & CStr(tbl.Uniform) & "; rows=" & tbl.Rows.Count & vbCrLf
     Next tbl
     If Len(report) = 0 Then report = "No tables found."
-    MsgBox report & vbCrLf & "Unmerge all cells before import. Review row widths and content manually after unmerging.", vbInformation, "BrailleBlaster table check"
+    MsgBox report & vbCrLf & "This command audits only. Manually unmerge every cell and ensure each row has the same number of cells before import.", vbInformation, "BrailleBlaster table check"
 End Sub
 
 Public Sub BBPreflight(ByVal control As Object)
