@@ -1,0 +1,79 @@
+site_name: BrailleBlaster Word Add-in
+site_description: Authoring Word documents for predictable BrailleBlaster DOCX import
+site_url: https://mrhunsaker.github.io/brailleblaster-word-addon/
+repo_url: https://github.com/mrhunsaker/brailleblaster-word-addon
+repo_name: mrhunsaker/brailleblaster-word-addon
+edit_uri: edit/feature/authoring-addin-foundation/docs/
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: catppuccin
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.action.edit
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: catppuccin-latte
+      primary: custom
+      accent: custom
+    - media: "(prefers-color-scheme: dark)"
+      scheme: catppuccin-mocha
+      primary: custom
+      accent: custom
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      title: On this page
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+
+nav:
+  - Home: index.md
+  - Start here:
+      - Installation and setup: getting-started.md
+      - First authoring workflow: authoring-guide.md
+  - Authoring reference:
+      - BANA style catalog: style-catalog.md
+      - Page breaks and page numbers: pagination.md
+      - Tables: tables.md
+      - Mathematics: mathematics.md
+      - Word Ribbon and icons: ribbon.md
+  - Import and compatibility:
+      - DOCX to Pandoc to BBX: importer-contract.md
+      - Known limitations: known-limitations.md
+  - Development:
+      - Architecture: implementation.md
+      - Testing and CI: testing.md
+      - Contributing: contributing.md
+      - Security: security.md
+      - Code of conduct: code-of-conduct.md
+      - Changelog: changelog.md
+      - Release readiness: release-readiness.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/mrhunsaker/brailleblaster-word-addon
+  catppuccin:
+    signature: true
+
+copyright: Copyright &copy; BrailleBlaster Word Add-in contributors
