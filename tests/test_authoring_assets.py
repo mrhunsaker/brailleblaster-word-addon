@@ -151,6 +151,7 @@ class AuthoringCatalogTests(unittest.TestCase):
             output = temp / "catalog.json"
             xml.write_text(
                 '<styleDefinitions>'
+                '<!-- <style><id>disabled</id><name>Disabled Style</name></style> -->'
                 '<style baseStyle="List Item"><id>list/l1-3</id><name>L1-3</name><indent>2</indent></style>'
                 '<style><id>body</id><name>Body Text</name></style>'
                 '<style><id>plain</id><name>1-3</name></style>'
@@ -175,6 +176,7 @@ class AuthoringCatalogTests(unittest.TestCase):
         self.assertEqual(generated["prefixedIndentFamilies"]["L"], ["L1-3"])
         self.assertEqual(generated["numericIndentStyles"], ["1-3"])
         self.assertEqual(generated["friendlyNames"]["L1-3"], "List 1")
+        self.assertNotIn("Disabled Style", generated["semanticStyles"])
         self.assertEqual(
             generated["requiredAddonStyles"],
             ["BB Page Break First Paragraph", "BB Print Page Number", "BB Reference Page Number"],
