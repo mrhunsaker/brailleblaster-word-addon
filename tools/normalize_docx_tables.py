@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Remove Word table merges from a DOCX package and make each table rectangular.
+
+The original cell's text stays in its original (top-left for horizontal spans)
+cell. Cells created to replace a horizontal span are blank. Vertical-merge
+continuation cells remain as their own cells, with their own content retained.
+A review report is emitted because this is structural normalization, not a
+semantic reconstruction of the author's intended table layout.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import re
+import zipfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+NS = {"w": W}
+ET.register_namespace("w", W)
+ET.register_namespace("r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships")
+ET.register_namespace("wp", "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing")
+ET.register_namespace("a", "http://schemas.openxmlformats.org/drawingml/2006/main")
+ET.register_namespace("pic", "http://schemas.openxmlformats.org/drawingml/2006/picture")
+
+def qn(local: str) -> str:
+    return f"{{{W}}}{local}"
+
+def blank_cell_like(cell: ET.Element) -> ET.Element:
+    new_cell = ET.Element(qn("tc"))
+    props = cell.find(qn("tcPr"))
+    if props is not None:
+        new_cell.append(copy.deepcopy(props))
+    ET.SubElement(new_cell, qn("p"))
+    return new_cell
+
+def _int_attr(node: ET.Element | None, default: int = 0) -> int:
+    if node is None:
+        return default
+    raw = node.get(qn("val"))
+    try:
+        return int(raw) if raw is not None else default
+    except ValueError:
+        return default
+
+def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[str, object]]]:
+    root = ET.fromstring(xml_bytes)
+    report: list[dict[str, object]] = []
+
+    for table_index, table in enumerate(root.iter(qn("tbl")), start=1):
+        rows = table.findall(qn("tr"))
+        if not rows:
+            continue
+
+        grid = table.find(qn("tblGrid"))
+        grid_columns = len(grid.findall(qn("gridCol"))) if grid is not None else 0
+        row_records: list[tuple[ET.Element, list[ET.Element], int, int]] = []
+        max_columns = grid_columns
+
+        for row_index, row in enumerate(rows, start=1):
+            tr_pr = row.find(qn("trPr"))
+            before = _int_attr(tr_pr.find(qn("gridBefore")) if tr_pr is not None else None)
+            after = _int_attr(tr_pr.find(qn("gridAfter")) if tr_pr is not None else None)
+            cells = row.findall(qn("tc"))
+            expanded: list[ET.Element] = []
+            merge_count = 0
+
+            for cell in cells:
+                if cell.find(".//" + qn("tbl")) is not None:
+                    raise ValueError(f"{part_name}: nested table found in table {table_index}, row {row_index}; flatten it before normalization")
+
+                props = cell.find(qn("tcPr"))
+                span_node = props.find(qn("gridSpan")) if props is not None else None
+                span = max(1, _int_attr(span_node, 1))
+                vmerge = props.find(qn("vMerge")) if props is not None else None
+                hmerge = props.find(qn("hMerge")) if props is not None else None
+                if span > 1 or vmerge is not None or hmerge is not None:
+                    merge_count += 1
+
+                if props is not None:
+                    for tag in ("gridSpan", "vMerge", "hMerge"):
+                        node = props.find(qn(tag))
+                        if node is not None:
+                            props.remove(node)
+
+                expanded.append(cell)
+                for _ in range(span - 1):
+                    expanded.append(blank_cell_like(cell))
+
+            if tr_pr is not None:
+                for tag in ("gridBefore", "gridAfter"):
+                    node = tr_pr.find(qn(tag))
+                    if node is not None:
+                        tr_pr.remove(node)
+
+            expanded = [blank_cell_like(cells[0]) for _ in range(before)] + expanded if before and cells else expanded
+            expanded.extend(blank_cell_like(cells[-1]) for _ in range(after) if cells)
+            max_columns = max(max_columns, len(expanded))
+            row_records.append((row, expanded, row_index, merge_count))
+
+        if max_columns == 0:
+            continue
+
+        # Rebuild each row to the same physical cell count.
+        for row, expanded, row_index, merge_count in row_records:
+            template = expanded[-1] if expanded else blank_cell_like(ET.Element(qn("tc")))
+            while len(expanded) < max_columns:
+                expanded.append(blank_cell_like(template))
+            for old in row.findall(qn("tc")):
+                row.remove(old)
+            for cell in expanded:
+                row.append(cell)
+            if merge_count:
+                report.append({
+                    "part": part_name,
+                    "table": table_index,
+                    "row": row_index,
+                    "merged_cells_or_spans_removed": merge_count,
+                    "resulting_cell_count": len(expanded),
+                })
+
+        if grid is not None:
+            grid_cols = grid.findall(qn("gridCol"))
+            while len(grid_cols) < max_columns:
+                clone = copy.deepcopy(grid_cols[-1]) if grid_cols else ET.Element(qn("gridCol"))
+                grid.append(clone)
+                grid_cols.append(clone)
+            while len(grid_cols) > max_columns:
+                grid.remove(grid_cols.pop())
+
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True), report
+
+def normalize_package(source: Path, destination: Path) -> list[dict[str, object]]:
+    report: list[dict[str, object]] = []
+    with zipfile.ZipFile(source, "r") as zin, zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename.startswith("word/") and item.filename.endswith(".xml"):
+                try:
+                    data, changes = normalize_xml(data, item.filename)
+                    report.extend(changes)
+                except ET.ParseError:
+                    # Non-document XML parts (for example custom XML) are copied unchanged.
+                    pass
+            zout.writestr(item, data)
+    return report
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path, help="Source DOCX")
+    parser.add_argument("output", type=Path, help="Normalized DOCX output (must differ from input)")
+    parser.add_argument("--report", type=Path, help="Optional JSON report path")
+    args = parser.parse_args()
+    if args.input.resolve() == args.output.resolve():
+        parser.error("input and output must be different files; keep the original as a backup")
+    changes = normalize_package(args.input, args.output)
+    report = {
+        "input": str(args.input),
+        "output": str(args.output),
+        "merge_records": len(changes),
+        "changes": changes,
+        "review_required": True,
+        "policy": "Original cell content is retained; horizontal span expansion creates blank cells. Review all tables for semantic layout and content placement.",
+    }
+    encoded = json.dumps(report, ensure_ascii=False, indent=2)
+    if args.report:
+        args.report.write_text(encoded + "\n", encoding="utf-8")
+    print(encoded)
+
+if __name__ == "__main__":
+    main()
