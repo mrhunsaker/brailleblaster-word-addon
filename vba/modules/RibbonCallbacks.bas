@@ -106,6 +106,7 @@ End Sub
 Public Sub BBPreflight(ByVal control As Object)
     Dim report As String, tbl As Table, sec As Section, hf As HeaderFooter, p As Paragraph
     Dim eqCount As Long, pageFields As Long, nonUniform As Long, nested As Long, unmarked As Long
+    Dim printMarkers As Long, referenceMarkers As Long, malformedMarkers As Long
     eqCount = ActiveDocument.OMaths.Count
     For Each tbl In ActiveDocument.Tables
         If tbl.NestingLevel > 1 Then nested = nested + 1
@@ -120,6 +121,13 @@ Public Sub BBPreflight(ByVal control As Object)
         Next hf
     Next sec
     For Each p In ActiveDocument.Paragraphs
+        If CStr(p.Style) = "BB Print Page Number" Then
+            printMarkers = printMarkers + 1
+            If InStr(1, p.Range.Text, "[BB-PRINT-PAGE:", vbBinaryCompare) = 0 Then malformedMarkers = malformedMarkers + 1
+        ElseIf CStr(p.Style) = "BB Reference Page Number" Then
+            referenceMarkers = referenceMarkers + 1
+            If InStr(1, p.Range.Text, "[BB-REFERENCE-PAGE:", vbBinaryCompare) = 0 Then malformedMarkers = malformedMarkers + 1
+        End If
         If InStr(1, p.Range.Text, Chr(12), vbBinaryCompare) > 0 Then
             If p.Next Is Nothing Then
                 unmarked = unmarked + 1
@@ -132,6 +140,9 @@ Public Sub BBPreflight(ByVal control As Object)
              "Non-uniform tables (possible merges): " & nonUniform & vbCrLf & _
              "Nested tables: " & nested & vbCrLf & _
              "PAGE fields in headers/footers: " & pageFields & vbCrLf & _
+             "Print page markers in body: " & printMarkers & vbCrLf & _
+             "Reference page markers in body: " & referenceMarkers & vbCrLf & _
+             "Malformed page markers: " & malformedMarkers & vbCrLf & _
              "Page breaks without marked next paragraph: " & unmarked & vbCrLf & vbCrLf & _
              "Preflight is advisory. Validate the DOCX through Pandoc and BrailleBlaster."
     MsgBox report, vbInformation, "BrailleBlaster compatibility preflight"
