@@ -26,6 +26,8 @@ The production Pandoc command uses `docx+styles+empty_paragraphs` and the custom
 
 Both `BB Print Page Number` and `BB Reference Page Number` mean an explicit print-page label; both are intended to produce `BLOCK PAGE_NUM`. The latter is not an inline TOC/cross-reference marker. The candidate mapping is deliberately not enabled in this add-in yet; it must be tested with the actual Pandoc DOCX reader and post-writer fixers. Do not treat the markers as successfully imported page numbers until the personal BrailleBlaster build has the custom `bbx.lua` mapping and end-to-end regression tests.
 
+The add-in CI checks the proposed mapping by injecting the candidate `Div` branch into a temporary copy of the pinned production `bbx.lua` and asserting the emitted BBX `BLOCK PAGE_NUM` nodes. It also runs the production `docx-page-break.lua` filter and mirrors the upstream `DocxPageBreaks` OOXML preprocessing so page-break ordering can be regression-tested. This validates the Lua writer contract, not the Java `FixPageBreak` post-processing step in the full desktop application.
+
 The marker insertion command places a separate marker paragraph immediately before the current paragraph. Place the cursor in the first content paragraph on the relevant print page before invoking it. The add-in does not automatically convert or relocate Word `PAGE` fields from headers/footers: remove those fields and insert body markers with page values verified against the final paginated document. Recheck after edits because adding markers can change pagination.
 
 ## Tables
@@ -42,7 +44,7 @@ Original content stays in its original cell. Horizontal span expansion creates b
 
 ## Math
 
-Use Word's built-in equation editor to create native OMML equations. Do not use screenshots, text boxes, SmartArt, or floating images as equations. CI creates a DOCX fixture with a fraction, square root, and superscript, then runs Pandoc 3 with `-f docx+styles+empty_paragraphs -t json` and asserts that all three become Math AST nodes. This verifies DOCX-to-Pandoc recognition, not BrailleBlaster's final math translation. Expand the fixture to matrices, cases, integrals, summations, accents, operators, and Greek symbols, then test the BBX output and MathCAT/Liblouis pipeline before release.
+Use Word's built-in equation editor to create native OMML equations. Do not use screenshots, text boxes, SmartArt, or floating images as equations. CI creates a DOCX fixture with a fraction, square root, superscript, matrix, cases expression, integral, summation, and an accented Greek symbol. It verifies that Pandoc 3 converts all eight OMML objects to Math AST nodes. A second integration check runs the pinned production `bbx.lua` writer and asserts that all eight become MathML inline nodes in BBX. This verifies DOCX-to-Pandoc-to-BBX MathML generation; it does not execute BrailleBlaster's Kotlin `FixMathML` or the downstream MathCAT/Liblouis translation. Those remain required personal-build/end-to-end checks before release.
 
 ## Page breaks and page-number placement
 
