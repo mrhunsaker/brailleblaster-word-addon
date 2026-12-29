@@ -10,7 +10,7 @@ This first milestone uses a Windows-first Word VBA/Ribbon architecture. Source i
 4. Add exact named paragraph styles from `catalog/style-catalog.json`; numeric names such as `3-5` must not be renamed.
 5. Save a separate `BrailleBlaster.dotx` based on the verified styles and starter content.
 
-Use `tools/generate_style_catalog.py` with the authoritative upstream BANA XML and properties file to regenerate the complete style catalog. The current catalog snapshot contains 26 plain numeric styles, 216 prefixed styles across the L, I, E, P, G, and T families, and 92 semantic styles. The Ribbon exposes the prefixed families and semantic styles through galleries; the 26 plain numeric styles remain in their dedicated dropdown. Exact custom style names are retained. The glossary-definition friendly-name properties do not correspond to a separate `GD` style family in the current XML snapshot.
+Use `tools/generate_style_catalog.py` with the authoritative upstream BANA XML and properties file to regenerate the complete style catalog. The current catalog snapshot contains 26 plain numeric styles, 216 prefixed styles across the L, I, E, P, G, and T families, and 90 semantic styles. The Ribbon exposes the prefixed families and semantic styles through galleries; the 26 plain numeric styles remain in their dedicated dropdown. Exact custom style names are retained. The glossary-definition friendly-name properties do not correspond to a separate `GD` style family in the current XML snapshot.
 
 ## Marker conventions and importer compatibility
 
