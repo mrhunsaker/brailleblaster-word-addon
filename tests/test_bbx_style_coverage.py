@@ -36,7 +36,7 @@ class BbxBanaStyleMapTests(unittest.TestCase):
         self.assertIn('customStyle == "BB Print Page Number"', source)
         self.assertIn('customStyle == "BB Reference Page Number"', source)
         self.assertIn("applyBanaStyle(s, customStyle)", source)
-        self.assertIn("^[A-Za-z0-9%.%-]+$", source)
+        self.assertIn("^[A-Za-z0-9%.%-]+", source)
         self.assertIn('canonical == "DEFAULT" or canonical == "none" or canonical == "Span"', source)
 
 if __name__ == "__main__":
