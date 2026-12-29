@@ -38,7 +38,7 @@ The generated `catalog/style-catalog.json` snapshot contains **332 active upstre
 | Semantic styles | 90 | Semantic style gallery |
 | **Total** | **332** | |
 
-The six prefixed families are `L`, `I`, `E`, `P`, `G`, and `T`. Exact custom style names are retained. Friendly names are display labels only and must not replace the underlying Word style name.
+The six prefixed families are `L`, `I`, `E`, `P`, `G`, and `T`. Exact custom style names are retained. Friendly names are display labels only and must not replace the underlying Word style name. The generator also preserves the checked-in catalog's canonical family serialization order so CI can compare generated snapshots byte-for-byte.
 
 The catalog is generated from the upstream repository `aphtech/brailleblaster` at commit `438c5dfbca274f9150196a5417b8286a4fbdb709`. Two style definitions found only inside XML comments are intentionally excluded.
 
