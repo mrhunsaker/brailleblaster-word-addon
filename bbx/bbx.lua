@@ -1273,26 +1273,32 @@ local function applyBanaStyle(s, customStyle)
   end
 
   local styleAttribute = 'utd:overrideStyle="' .. escape(canonical, true) .. '"'
-  local styled, replacements = string.gsub(
-    s,
-    '<BLOCK bb:type="DEFAULT">',
-    '<BLOCK ' .. styleAttribute .. ' bb:type="STYLE">',
-    1
-  )
-  if replacements > 0 then
-    return styled
-  end
-
-  -- Preserve the existing BBX node type while attaching the style to the
-  -- outermost block, container, or inline node.
+  -- Identify the outermost BBX node first. A table/container may contain
+  -- default blocks internally; the custom paragraph style belongs on the
+  -- container, not on the first cell or nested paragraph.
   local tag = string.match(s, "^%s*<(CONTAINER)")
     or string.match(s, "^%s*<(BLOCK)")
     or string.match(s, "^%s*<(INLINE)")
   if tag == nil then
     return nil
   end
+
+  if tag == "BLOCK" then
+    local styled, replacements = string.gsub(
+      s,
+      '<BLOCK bb:type="DEFAULT">',
+      '<BLOCK ' .. styleAttribute .. ' bb:type="STYLE">',
+      1
+    )
+    if replacements > 0 then
+      return styled
+    end
+  end
+
+  -- Preserve the existing BBX node type while attaching the style to the
+  -- outermost block, container, or inline node.
   local pattern = "<" .. tag .. "([^>]*)>"
-  styled, replacements = string.gsub(s, pattern, function(attributes)
+  local styled, replacements = string.gsub(s, pattern, function(attributes)
     if string.find(attributes, "utd:overrideStyle%s*=") then
       return "<" .. tag .. attributes .. ">"
     end
