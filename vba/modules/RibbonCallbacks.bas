@@ -104,7 +104,7 @@ Public Sub BBCheckTables(ByVal control As Object)
     For Each tbl In ActiveDocument.Tables
         idx = idx + 1
         report = report & "Table " & idx & ": nesting level " & tbl.NestingLevel & _
-                 "; uniform grid=" & CStr(tbl.Uniform) & "; rows=" & tbl.Rows.Count & vbCrLf
+                 "; uniform grid=" & CStr(BBTableIsUniform(tbl)) & "; rows=" & BBTableRowCount(tbl) & vbCrLf
     Next tbl
     If Len(report) = 0 Then report = "No tables found."
     MsgBox report & vbCrLf & "This command audits only. Manually unmerge every cell and ensure each row has the same number of cells before import.", vbInformation, "BrailleBlaster table check"
@@ -117,7 +117,7 @@ Public Sub BBPreflight(ByVal control As Object)
     eqCount = ActiveDocument.OMaths.Count
     For Each tbl In ActiveDocument.Tables
         If tbl.NestingLevel > 1 Then nested = nested + 1
-        If Not tbl.Uniform Then nonUniform = nonUniform + 1
+        If Not BBTableIsUniform(tbl) Then nonUniform = nonUniform + 1
     Next tbl
     For Each sec In ActiveDocument.Sections
         For Each hf In sec.Headers
@@ -153,6 +153,27 @@ Public Sub BBPreflight(ByVal control As Object)
     MsgBox report, vbInformation, "BrailleBlaster compatibility preflight"
 End Sub
 
+
+
+Private Function BBTableRowCount(ByVal tbl As Table) As String
+    On Error Resume Next
+    BBTableRowCount = CStr(tbl.Rows.Count)
+    If Err.Number <> 0 Then
+        Err.Clear
+        BBTableRowCount = "unavailable (vertically merged cells)"
+    End If
+    On Error GoTo 0
+End Function
+
+Private Function BBTableIsUniform(ByVal tbl As Table) As Boolean
+    On Error Resume Next
+    BBTableIsUniform = tbl.Uniform
+    If Err.Number <> 0 Then
+        Err.Clear
+        BBTableIsUniform = False
+    End If
+    On Error GoTo 0
+End Function
 
 Private Function BBIsValidPageLabel(ByVal rawValue As String) As Boolean
     Dim value As String, i As Long, codePoint As Long
