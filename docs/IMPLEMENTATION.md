@@ -30,7 +30,7 @@ Run the normalizer on a copy; it never overwrites the source:
 python tools/normalize_docx_tables.py source.docx normalized.docx --report table-review.json
 ```
 
-Original content stays in its original cell. Horizontal span expansion creates blank cells; vertical-merge continuation cell content is retained if present. The generated JSON report identifies rows where merge structures were removed. Review every normalized table for intended meaning and content placement, then verify Pandoc emits no row/column spans.
+Original content stays in its original cell. Horizontal span expansion creates blank cells; vertical-merge continuation cell content is retained if present. The generated JSON report identifies rows where merge structures were removed. Review every normalized table for intended meaning and content placement. CI builds a Word table with horizontal and vertical merges, normalizes it, imports it through Pandoc 3, and asserts every Pandoc table cell has row span 1 and column span 1. This is a structural regression check, not a substitute for human review.
 
 ## Math
 
