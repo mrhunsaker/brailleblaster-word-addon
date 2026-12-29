@@ -155,7 +155,7 @@ class TableNormalizationTests(unittest.TestCase):
     def test_horizontal_and_vertical_merges_are_removed_and_grid_is_rectangular(self):
         xml = f"""<w:document xmlns:w="{qn('document')[1:].split('}')[0]}">
           <w:body><w:tbl><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid>
-            <w:tr><w:tc><w:tcPr><w:gridSpan w:val="2"/></w:tcPr><w:p><w:r><w:t>merged heading</w:t></w:r></w:p></w:tc></w:tr>
+            <w:tr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/><w:gridSpan w:val="2"/></w:tcPr><w:p><w:r><w:t>merged heading</w:t></w:r></w:p></w:tc></w:tr>
             <w:tr><w:tc><w:tcPr><w:vMerge w:val="restart"/></w:tcPr><w:p><w:r><w:t>vertical start</w:t></w:r></w:p></w:tc><w:tc><w:p/></w:tc></w:tr>
             <w:tr><w:tc><w:tcPr><w:vMerge/></w:tcPr><w:p/></w:tc><w:tc><w:p/></w:tc></w:tr>
           </w:tbl></w:body></w:document>"""
@@ -165,6 +165,8 @@ class TableNormalizationTests(unittest.TestCase):
         self.assertEqual([len(row.findall(qn("tc"))) for row in rows], [2, 2, 2])
         self.assertFalse(list(root.iter(qn("gridSpan"))))
         self.assertFalse(list(root.iter(qn("vMerge"))))
+        self.assertFalse(list(rows[0].iter(qn("tcW"))),
+                         "Expanded cells must use tblGrid widths, not duplicate merged-cell widths")
         self.assertTrue(any("merged heading" in (node.text or "") for node in root.iter(qn("t"))))
         self.assertGreaterEqual(len(report), 3)
 
