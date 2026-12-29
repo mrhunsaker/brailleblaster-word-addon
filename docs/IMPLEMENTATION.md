@@ -22,7 +22,15 @@ The marker insertion command places a separate marker paragraph immediately befo
 
 ## Tables
 
-The rule is strict: tables are simple rectangular grids with no horizontal/vertical merges and no nested tables. The current command audits table nesting and Word's uniform-grid flag; it does **not** automatically unmerge cells yet. Do not treat an audit pass as normalization. The next implementation step is an OOXML-aware normalizer that removes `w:gridSpan` and `w:vMerge`, reconstructs a rectangular grid, preserves the top-left cell content, and emits a review report for any content that needs redistribution. Verify that every row has the same physical cell count and that Pandoc emits no row/column spans.
+The rule is strict: tables are simple rectangular grids with no horizontal/vertical merges and no nested tables. The VBA ribbon command is an audit only. The OOXML normalizer removes `w:gridSpan`, `w:vMerge`, and legacy `w:hMerge` semantics across Word XML parts, expands horizontal spans into blank cells, and pads rows to a rectangular grid. It rejects nested tables rather than guessing how to flatten them.
+
+Run the normalizer on a copy; it never overwrites the source:
+
+```sh
+python tools/normalize_docx_tables.py source.docx normalized.docx --report table-review.json
+```
+
+Original content stays in its original cell. Horizontal span expansion creates blank cells; vertical-merge continuation cell content is retained if present. The generated JSON report identifies rows where merge structures were removed. Review every normalized table for intended meaning and content placement, then verify Pandoc emits no row/column spans.
 
 ## Math
 
@@ -36,6 +44,5 @@ Use a real Word page break and apply `BB Page Break First Paragraph` to the next
 
 - Build actual `.dotx`/`.dotm` templates from the complete generated catalog and validate RibbonX callback behavior.
 - Add a Pandoc Lua filter/BBX mapping for page markers and continuation semantics.
-- Implement OOXML-aware table unmerge with before/after content accounting and rectangularity checks.
 - Add OMML DOCX fixtures and automated Pandoc AST assertions.
 - Run end-to-end tests against BrailleBlaster.
