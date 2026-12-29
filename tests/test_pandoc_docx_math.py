@@ -132,5 +132,42 @@ class PandocTableNormalizationTests(unittest.TestCase):
         self.assertTrue(spans, "Pandoc AST did not contain table cells")
         self.assertTrue(all(row_span == 1 and col_span == 1 for row_span, col_span in spans), spans)
 
+
+@unittest.skipUnless(shutil.which("pandoc") and Document is not None,
+                     "Pandoc 3 and python-docx are required for DOCX style integration tests")
+class PandocCustomStyleTests(unittest.TestCase):
+    def test_page_marker_styles_survive_as_div_custom_style_attributes(self):
+        doc = Document()
+        for style_name, label in (
+            ("BB Print Page Number", "12"),
+            ("BB Reference Page Number", "xii"),
+        ):
+            if style_name not in doc.styles:
+                doc.styles.add_style(style_name, 1)  # WD_STYLE_TYPE.PARAGRAPH
+            paragraph = doc.add_paragraph(label)
+            paragraph.style = style_name
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "page-markers.docx"
+            doc.save(source)
+            result = subprocess.run(
+                ["pandoc", "-f", "docx+styles+empty_paragraphs", "-t", "json", str(source)],
+                check=True, capture_output=True, text=True,
+            )
+            ast = json.loads(result.stdout)
+
+        markers = {}
+        for block in ast["blocks"]:
+            if block.get("t") != "Div":
+                continue
+            attributes, children = block["c"]
+            custom_style = dict(attributes[2]).get("custom-style")
+            if custom_style in {"BB Print Page Number", "BB Reference Page Number"}:
+                markers[custom_style] = children
+
+        self.assertEqual(set(markers), {"BB Print Page Number", "BB Reference Page Number"})
+        self.assertEqual(markers["BB Print Page Number"][0]["c"][0]["c"], "12")
+        self.assertEqual(markers["BB Reference Page Number"][0]["c"][0]["c"], "xii")
+
 if __name__ == "__main__":
     unittest.main()
