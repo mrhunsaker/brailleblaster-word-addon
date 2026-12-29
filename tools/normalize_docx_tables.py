@@ -12,7 +12,8 @@ from __future__ import annotations
 import argparse
 import copy
 import json
-import re
+import os
+import tempfile
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -141,18 +142,27 @@ def normalize_package(source: Path, destination: Path) -> list[dict[str, object]
         raise ValueError("source and destination must be different files")
     destination.parent.mkdir(parents=True, exist_ok=True)
     report: list[dict[str, object]] = []
-    with zipfile.ZipFile(source, "r") as zin, zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as zout:
-        for item in zin.infolist():
-            data = zin.read(item.filename)
-            if item.filename.startswith("word/") and item.filename.endswith(".xml"):
-                try:
-                    data, changes = normalize_xml(data, item.filename)
-                    report.extend(changes)
-                except ET.ParseError:
+    fd, temporary_name = tempfile.mkstemp(
+        prefix=destination.name + ".", suffix=".tmp", dir=destination.parent
+    )
+    os.close(fd)
+    temporary_path = Path(temporary_name)
+    try:
+        with zipfile.ZipFile(source, "r") as zin, zipfile.ZipFile(
+            temporary_path, "w", zipfile.ZIP_DEFLATED
+        ) as zout:
+            for item in zin.infolist():
+                data = zin.read(item.filename)
+                if item.filename.startswith("word/") and item.filename.endswith(".xml"):
                     # A malformed Word XML part must not be silently shipped as
                     # "normalized"; fail rather than create a misleading output.
-                    raise
-            zout.writestr(item, data)
+                    data, changes = normalize_xml(data, item.filename)
+                    report.extend(changes)
+                zout.writestr(item, data)
+        os.replace(temporary_path, destination)
+    except Exception:
+        temporary_path.unlink(missing_ok=True)
+        raise
     return report
 
 def main() -> None:
