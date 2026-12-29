@@ -121,6 +121,7 @@ class AuthoringCatalogTests(unittest.TestCase):
         self.assertNotIn('p.Next.Style', vba)
         self.assertIn('If Not BBIsValidPageLabel(pageValue) Then', vba)
         self.assertGreaterEqual(vba.count('Selection.StoryType <> wdMainTextStory'), 2)
+        self.assertGreaterEqual(vba.count('Selection.Information(wdWithInTable)'), 2)
         self.assertIn('BBTableRowCount(tbl)', vba)
         self.assertIn('BBTableIsUniform(tbl)', vba)
         self.assertIn('unavailable (vertically merged cells)', vba)
