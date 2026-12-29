@@ -10,7 +10,7 @@ This first milestone uses a Windows-first Word VBA/Ribbon architecture. Source i
 4. Add exact named paragraph styles from `catalog/style-catalog.json`; numeric names such as `3-5` must not be renamed.
 5. Save a separate `BrailleBlaster.dotx` based on the verified styles and starter content.
 
-Use `tools/generate_style_catalog.py` with the authoritative upstream BANA XML and properties file to generate the complete style catalog. BrailleBlaster defines multiple prefixed numeric families (including list, index, exercise, poetry, glossary, and glossary-definition families); do not assume only L- or T-prefixed families exist.
+Use `tools/generate_style_catalog.py` with the authoritative upstream BANA XML and properties file to regenerate the complete style catalog. The current catalog snapshot contains 26 plain numeric styles, 216 prefixed styles across the L, I, E, P, G, and T families, and 92 semantic styles. The Ribbon exposes the prefixed families and semantic styles through galleries; the 26 plain numeric styles remain in their dedicated dropdown. Exact custom style names are retained. The glossary-definition friendly-name properties do not correspond to a separate `GD` style family in the current XML snapshot.
 
 ## Marker conventions (initial; downstream mapping required)
 
@@ -34,7 +34,7 @@ Original content stays in its original cell. Horizontal span expansion creates b
 
 ## Math
 
-Use Word's built-in equation editor to create native OMML equations. Do not use screenshots, text boxes, SmartArt, or floating images as equations. Preflight reports native equation count; it cannot prove that all OMML constructs convert faithfully. Validate Pandoc's inline/display Math nodes and BrailleBlaster's downstream math conversion for fractions, roots, scripts, matrices, cases, integrals, summations, accents, operators, and Greek symbols.
+Use Word's built-in equation editor to create native OMML equations. Do not use screenshots, text boxes, SmartArt, or floating images as equations. CI creates a DOCX fixture with a fraction, square root, and superscript, then runs Pandoc 3 with `-f docx+styles+empty_paragraphs -t json` and asserts that all three become Math AST nodes. This verifies DOCX-to-Pandoc recognition, not BrailleBlaster's final math translation. Expand the fixture to matrices, cases, integrals, summations, accents, operators, and Greek symbols, then test the BBX output and MathCAT/Liblouis pipeline before release.
 
 ## Page breaks and page-number placement
 
@@ -42,7 +42,7 @@ Use a real Word page break and apply `BB Page Break First Paragraph` to the next
 
 ## Next work
 
-- Build actual `.dotx`/`.dotm` templates from the complete generated catalog and validate RibbonX callback behavior.
-- Add a Pandoc Lua filter/BBX mapping for page markers and continuation semantics.
-- Add OMML DOCX fixtures and automated Pandoc AST assertions.
-- Run end-to-end tests against BrailleBlaster.
+- Build actual `.dotx`/`.dotm` templates and validate RibbonX callbacks in desktop Word.
+- Add a tested importer-side mapping for print/reference page markers and continuation semantics. Do not claim custom marker support until the BrailleBlaster DOCX importer recognizes it.
+- Expand OMML coverage and validate BBX output plus Braille math translation.
+- Run end-to-end tests against the supported BrailleBlaster release.
