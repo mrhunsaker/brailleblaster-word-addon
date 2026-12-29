@@ -15,12 +15,18 @@ Use `tools/generate_style_catalog.py` with the authoritative upstream BANA XML a
 ## Marker conventions and importer compatibility
 
 - `BB Page Break First Paragraph` identifies the first paragraph after a native Word page break for authoring review. It is not itself an importer directive.
-- `BB Print Page Number` with literal text `[BB-PRINT-PAGE:12]` is a proposed authoring marker only.
-- `BB Reference Page Number` with literal text `[BB-REFERENCE-PAGE:xii]` is a proposed authoring marker only.
+- `BB Print Page Number` and `BB Reference Page Number` are proposed paragraph styles for explicit body page-number values. They are not yet supported by the stock importer.
+- Use literal page labels in the styled paragraphs (for example, `12`, `xii`, or `A-3`), not visible sentinel strings such as `[BB-PRINT-PAGE:12]`.
 
-The current BrailleBlaster DOCX importer already handles native Word page breaks: its `DocxPageBreaks` preprocessor replaces `w:br w:type="page"` and active `w:pageBreakBefore` properties with private-use marker text; `docx-page-break.lua` turns those markers into BBX page-break nodes; and `FixPageBreak` applies a new-page-before option to the next BBX block. Therefore, use real Word page breaks rather than relying on the custom paragraph style to trigger pagination. The style is retained as an authoring cue and can be used by preflight. The new CI test verifies that the authoring contract produces native `w:br` page-break OOXML and retains the named paragraph style; importer-side behavior is established by the upstream BrailleBlaster implementation and its own `PandocDocxPageBreakTest` suite.
+The current BrailleBlaster DOCX importer already handles native Word page breaks: its `DocxPageBreaks` preprocessor replaces `w:br w:type="page"` and active `w:pageBreakBefore` properties with private-use marker text; `docx-page-break.lua` turns those markers into BBX page-break nodes; and `FixPageBreak` applies a new-page-before option to the next BBX block. Therefore, use real Word page breaks rather than relying on the custom paragraph style to trigger pagination. The style is retained as an authoring cue and can be used by preflight. The authoring CI test verifies native `w:br` page-break OOXML and retention of the named paragraph style; upstream BrailleBlaster has its own `PandocDocxPageBreakTest` suite for importer behavior.
 
-Print/reference markers are not yet mapped by the current importer to BBX page-number elements. Keep them as explicitly marked body paragraphs for review only; do not treat them as successfully imported page numbers. A future importer change and end-to-end round-trip fixtures are required. The marker insertion command places a separate marker paragraph immediately before the current paragraph. Place the cursor in the first content paragraph on the relevant print page before invoking it.
+### Page-number integration boundary
+
+The production Pandoc command uses `docx+styles+empty_paragraphs` and the custom writer `bbx.lua`. That writer already dispatches Word custom paragraph styles in `Div(s, attr)`, including `BB Page Break` and `BB Empty Paragraph`. The BBX model already defines both `BLOCK PAGE_NUM` and `SPAN PAGE_NUM`. A candidate mapping and test contract are documented in [BBX Lua integration](BBX_LUA_INTEGRATION.md).
+
+The candidate mapping is deliberately not enabled in this add-in yet. The intended meaning of “reference page number” must be confirmed against representative TOC/reference examples, and the proposed Lua behavior must be tested with the actual Pandoc DOCX reader and post-writer fixers. Do not treat the markers as successfully imported page numbers until the personal BrailleBlaster build has the custom `bbx.lua` mapping and end-to-end regression tests.
+
+The marker insertion command places a separate marker paragraph immediately before the current paragraph. Place the cursor in the first content paragraph on the relevant print page before invoking it. The add-in does not automatically convert or relocate Word `PAGE` fields from headers/footers: remove those fields and insert body markers with page values verified against the final paginated document. Recheck after edits because adding markers can change pagination.
 
 ## Tables
 
@@ -40,11 +46,12 @@ Use Word's built-in equation editor to create native OMML equations. Do not use 
 
 ## Page breaks and page-number placement
 
-Use the Ribbon command with the cursor at the beginning of the paragraph that must start on the new page. It inserts a real Word page break and applies `BB Page Break First Paragraph` to the following paragraph. BrailleBlaster's existing DOCX importer recognizes native Word page breaks through its `DocxPageBreaks` preprocessing, Pandoc Lua filter, and `FixPageBreak` stage; the custom paragraph style is an authoring cue, not the mechanism that creates the page break. Print/reference markers belong in the document body at the top of the corresponding print page, never solely in headers/footers. If a page starts with a page-number marker, it is the first page item; apply the continuation style to the first text paragraph after that marker. The add-in does not automatically convert or relocate Word `PAGE` fields from headers/footers: remove those fields and insert body markers with page values verified against the final paginated document. Recheck after edits because adding markers can change pagination.
+Use the Ribbon command with the cursor at the beginning of the paragraph that must start on the new page. It inserts a real Word page break and applies `BB Page Break First Paragraph` to the following paragraph. BrailleBlaster's existing DOCX importer recognizes native Word page breaks through its `DocxPageBreaks` preprocessing, Pandoc Lua filter, and `FixPageBreak` stage; the custom paragraph style is an authoring cue, not the mechanism that creates the page break. Print-page markers belong in the document body at the top of the corresponding print page, never solely in headers/footers. If a page starts with a page-number marker, it is the first page item; apply the continuation style to the first text paragraph after that marker. Do not infer page numbers from Word `PAGE` fields during import; their field results may be stale.
 
 ## Next work
 
+- Confirm the print-versus-reference page-number semantics using representative Word documents.
+- Apply and test the proposed custom-style mapping in the personal build's `bbx.lua` as a late integration step.
 - Build actual `.dotx`/`.dotm` templates and validate RibbonX callbacks in desktop Word.
-- Add a tested importer-side mapping for print/reference page markers and continuation semantics. Do not claim custom marker support until the BrailleBlaster DOCX importer recognizes it.
 - Expand OMML coverage and validate BBX output plus Braille math translation.
 - Run end-to-end tests against the supported BrailleBlaster release.
