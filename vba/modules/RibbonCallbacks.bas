@@ -138,3 +138,121 @@ Private Function BBCountPageFields(ByVal rng As Range) As Long
         If InStr(1, f.Code.Text, "PAGE", vbTextCompare) > 0 Then BBCountPageFields = BBCountPageFields + 1
     Next f
 End Function
+
+
+' Applies every BANA style exposed by the generated Ribbon galleries.
+Public Sub BBApplyCatalogStyle(ByVal control As Object, ByVal selectedId As String, ByVal selectedIndex As Integer)
+    Dim styleName As String
+    If Left$(selectedId, 4) = "fam_" Then
+        styleName = Mid$(selectedId, 5)
+        styleName = Replace(styleName, "_", "-")
+    ElseIf Left$(selectedId, 4) = "sem_" Then
+        styleName = BBSemanticStyle(selectedIndex)
+    End If
+    If Len(styleName) = 0 Then
+        MsgBox "Unknown BANA style selection: " & selectedId, vbExclamation, "BrailleBlaster"
+        Exit Sub
+    End If
+    On Error GoTo MissingStyle
+    Selection.Paragraphs(1).Style = ActiveDocument.Styles(styleName)
+    Exit Sub
+MissingStyle:
+    MsgBox "The exact paragraph style '" & styleName & "' is missing. Add it to the template; do not rename it.", vbExclamation, "BrailleBlaster"
+End Sub
+
+Private Function BBSemanticStyle(ByVal selectedIndex As Integer) As String
+    Select Case selectedIndex
+        Case 0: BBSemanticStyle = "DEFAULT"
+        Case 1: BBSemanticStyle = "Span"
+        Case 2: BBSemanticStyle = "Sidebar"
+        Case 3: BBSemanticStyle = "Base box"
+        Case 4: BBSemanticStyle = "Heading"
+        Case 5: BBSemanticStyle = "Dont Split"
+        Case 6: BBSemanticStyle = "List Item"
+        Case 7: BBSemanticStyle = "Base Glossary Term"
+        Case 8: BBSemanticStyle = "Exercise Item"
+        Case 9: BBSemanticStyle = "matrix"
+        Case 10: BBSemanticStyle = "none"
+        Case 11: BBSemanticStyle = "Table"
+        Case 12: BBSemanticStyle = "Listed Table"
+        Case 13: BBSemanticStyle = "Simple Table"
+        Case 14: BBSemanticStyle = "Facing Table"
+        Case 15: BBSemanticStyle = "Stairstep Table"
+        Case 16: BBSemanticStyle = "Linear Table"
+        Case 17: BBSemanticStyle = "Spatial Math"
+        Case 18: BBSemanticStyle = "Spatial Math Line Break"
+        Case 19: BBSemanticStyle = "Number Line"
+        Case 20: BBSemanticStyle = "Matrix"
+        Case 21: BBSemanticStyle = "Template"
+        Case 22: BBSemanticStyle = "Spatial Grid"
+        Case 23: BBSemanticStyle = "TableRow"
+        Case 24: BBSemanticStyle = "TableCell"
+        Case 25: BBSemanticStyle = "TopBox"
+        Case 26: BBSemanticStyle = "TRNote"
+        Case 27: BBSemanticStyle = "TPage"
+        Case 28: BBSemanticStyle = "TPageElement"
+        Case 29: BBSemanticStyle = "TPageElement 3-1"
+        Case 30: BBSemanticStyle = "Transcriber Notes TPage Element"
+        Case 31: BBSemanticStyle = "TPage Heading"
+        Case 32: BBSemanticStyle = "Special Symbol Heading"
+        Case 33: BBSemanticStyle = "lineBreak"
+        Case 34: BBSemanticStyle = "defaultBook"
+        Case 35: BBSemanticStyle = "Volume End"
+        Case 36: BBSemanticStyle = "Volume"
+        Case 37: BBSemanticStyle = "Base Play"
+        Case 38: BBSemanticStyle = "Prose Play"
+        Case 39: BBSemanticStyle = "Blocked Text"
+        Case 40: BBSemanticStyle = "Blocked Text Skip"
+        Case 41: BBSemanticStyle = "Body Text"
+        Case 42: BBSemanticStyle = "Centered Text"
+        Case 43: BBSemanticStyle = "Displayed 3-5"
+        Case 44: BBSemanticStyle = "Displayed Blocked Text"
+        Case 45: BBSemanticStyle = "Displayed Body Text"
+        Case 46: BBSemanticStyle = "Caption"
+        Case 47: BBSemanticStyle = "Description"
+        Case 48: BBSemanticStyle = "Centered Heading"
+        Case 49: BBSemanticStyle = "Cell 5 Heading"
+        Case 50: BBSemanticStyle = "Cell 7 Heading"
+        Case 51: BBSemanticStyle = "List Tag"
+        Case 52: BBSemanticStyle = "Poetic Stanza"
+        Case 53: BBSemanticStyle = "Directions"
+        Case 54: BBSemanticStyle = "Directions 7-5"
+        Case 55: BBSemanticStyle = "Incidental Note with Heading"
+        Case 56: BBSemanticStyle = "Incidental Note without Heading"
+        Case 57: BBSemanticStyle = "Footnote"
+        Case 58: BBSemanticStyle = "Prose Play 1-3"
+        Case 59: BBSemanticStyle = "Prose Play 5-3"
+        Case 60: BBSemanticStyle = "Stage Directions Prose 5-5"
+        Case 61: BBSemanticStyle = "Stage Directions Prose 7-5"
+        Case 62: BBSemanticStyle = "Stage Directions 7-7"
+        Case 63: BBSemanticStyle = "Stage Directions 9-7"
+        Case 64: BBSemanticStyle = "Verse Play 1-5"
+        Case 65: BBSemanticStyle = "Verse Play 3-5"
+        Case 66: BBSemanticStyle = "TOC Centered Heading"
+        Case 67: BBSemanticStyle = "TOC Centered Heading NB"
+        Case 68: BBSemanticStyle = "TOC Cell 5 Heading"
+        Case 69: BBSemanticStyle = "TOC Cell 7 Heading"
+        Case 70: BBSemanticStyle = "TOC Page"
+        Case 71: BBSemanticStyle = "Volume TOC"
+        Case 72: BBSemanticStyle = "TOC Volume Split"
+        Case 73: BBSemanticStyle = "TOC"
+        Case 74: BBSemanticStyle = "Alphabetic Division"
+        Case 75: BBSemanticStyle = "Attribution"
+        Case 76: BBSemanticStyle = "Box"
+        Case 77: BBSemanticStyle = "Color Box"
+        Case 78: BBSemanticStyle = "Source Citation"
+        Case 79: BBSemanticStyle = "Full Box"
+        Case 80: BBSemanticStyle = "Color Full Box"
+        Case 81: BBSemanticStyle = "Guide Word"
+        Case 82: BBSemanticStyle = "Line Number"
+        Case 83: BBSemanticStyle = "Note Separation Line"
+        Case 84: BBSemanticStyle = "Note Separation Line No Blank"
+        Case 85: BBSemanticStyle = "Prose"
+        Case 86: BBSemanticStyle = "Math"
+        Case 87: BBSemanticStyle = "Page"
+        Case 88: BBSemanticStyle = "Line Break"
+        Case 89: BBSemanticStyle = "Image Placeholder"
+        Case 90: BBSemanticStyle = "Table TN Heading"
+        Case 91: BBSemanticStyle = "Double Spaced"
+    End Select
+End Function
