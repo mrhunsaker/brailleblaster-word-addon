@@ -301,38 +301,36 @@
         <item id="sem_057" label="Footnote"/>
         <item id="sem_058" label="Prose Play 1-3"/>
         <item id="sem_059" label="Prose Play 5-3"/>
-        <item id="sem_060" label="Stage Directions Prose 5-5"/>
-        <item id="sem_061" label="Stage Directions Prose 7-5"/>
-        <item id="sem_062" label="Stage Directions 7-7"/>
-        <item id="sem_063" label="Stage Directions 9-7"/>
-        <item id="sem_064" label="Verse Play 1-5"/>
-        <item id="sem_065" label="Verse Play 3-5"/>
-        <item id="sem_066" label="TOC Centered Heading"/>
-        <item id="sem_067" label="TOC Centered Heading NB"/>
-        <item id="sem_068" label="TOC Cell 5 Heading"/>
-        <item id="sem_069" label="TOC Cell 7 Heading"/>
-        <item id="sem_070" label="TOC Page"/>
-        <item id="sem_071" label="Volume TOC"/>
-        <item id="sem_072" label="TOC Volume Split"/>
-        <item id="sem_073" label="TOC"/>
-        <item id="sem_074" label="Alphabetic Division"/>
-        <item id="sem_075" label="Attribution"/>
-        <item id="sem_076" label="Box"/>
-        <item id="sem_077" label="Color Box"/>
-        <item id="sem_078" label="Source Citation"/>
-        <item id="sem_079" label="Full Box"/>
-        <item id="sem_080" label="Color Full Box"/>
-        <item id="sem_081" label="Guide Word"/>
-        <item id="sem_082" label="Line Number"/>
-        <item id="sem_083" label="Note Separation Line"/>
-        <item id="sem_084" label="Note Separation Line No Blank"/>
-        <item id="sem_085" label="Prose"/>
-        <item id="sem_086" label="Math"/>
-        <item id="sem_087" label="Page"/>
-        <item id="sem_088" label="Line Break"/>
-        <item id="sem_089" label="Image Placeholder"/>
-        <item id="sem_090" label="Table TN Heading"/>
-        <item id="sem_091" label="Double Spaced"/>
+        <item id="sem_060" label="Stage Directions 7-7"/>
+        <item id="sem_061" label="Stage Directions 9-7"/>
+        <item id="sem_062" label="Verse Play 1-5"/>
+        <item id="sem_063" label="Verse Play 3-5"/>
+        <item id="sem_064" label="TOC Centered Heading"/>
+        <item id="sem_065" label="TOC Centered Heading NB"/>
+        <item id="sem_066" label="TOC Cell 5 Heading"/>
+        <item id="sem_067" label="TOC Cell 7 Heading"/>
+        <item id="sem_068" label="TOC Page"/>
+        <item id="sem_069" label="Volume TOC"/>
+        <item id="sem_070" label="TOC Volume Split"/>
+        <item id="sem_071" label="TOC"/>
+        <item id="sem_072" label="Alphabetic Division"/>
+        <item id="sem_073" label="Attribution"/>
+        <item id="sem_074" label="Box"/>
+        <item id="sem_075" label="Color Box"/>
+        <item id="sem_076" label="Source Citation"/>
+        <item id="sem_077" label="Full Box"/>
+        <item id="sem_078" label="Color Full Box"/>
+        <item id="sem_079" label="Guide Word"/>
+        <item id="sem_080" label="Line Number"/>
+        <item id="sem_081" label="Note Separation Line"/>
+        <item id="sem_082" label="Note Separation Line No Blank"/>
+        <item id="sem_083" label="Prose"/>
+        <item id="sem_084" label="Math"/>
+        <item id="sem_085" label="Page"/>
+        <item id="sem_086" label="Line Break"/>
+        <item id="sem_087" label="Image Placeholder"/>
+        <item id="sem_088" label="Table TN Heading"/>
+        <item id="sem_089" label="Double Spaced"/>
     </gallery>
     </group>
     <group id="bbPagination" label="Pagination and References">
