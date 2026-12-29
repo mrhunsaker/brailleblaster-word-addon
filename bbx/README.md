@@ -27,3 +27,7 @@ The writer maps BB Print Page Number and BB Reference Page Number to BLOCK bb:ty
 The GitHub Actions validation workflow points BBX_LUA_PATH at this repository's writer and retains the pinned upstream docx-page-break.lua filter. Tests exercise the writer with Pandoc 3, verify page-marker order relative to native page breaks, and retain the OMML-to-MathML regression fixture.
 
 A passing Pandoc writer test is not proof that BrailleBlaster's Kotlin fixers, UTD style application, pagination, or MathCAT/Liblouis output are correct. Test representative documents in the personal BrailleBlaster build before treating any style as end-to-end supported.
+
+## Licensing
+
+The writer is derived from aphtech/brailleblaster at commit 438c5dfbca274f9150196a5417b8286a4fbdb709 and is licensed under GPL-3.0-only. The matching license text is in LICENSE.GPL-3.0.txt. The copied catalog/bana-styles.properties alias data is likewise marked GPL-3.0-only. The repository's root MPL-2.0 license does not relicense these separate components.
