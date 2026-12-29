@@ -66,7 +66,7 @@ class AuthoringCatalogTests(unittest.TestCase):
         vba = (ROOT / "vba/modules/RibbonCallbacks.bas").read_text(encoding="utf-8")
         callbacks = set()
         for node in ribbon.iter():
-            for attribute in ("onLoad", "onAction", "getEnabled", "getVisible"):
+            for attribute in ("onLoad", "onAction", "getEnabled", "getVisible", "getImage"):
                 callback = node.attrib.get(attribute)
                 if callback:
                     callbacks.add(callback)
