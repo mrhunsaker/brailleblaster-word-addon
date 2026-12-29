@@ -48,6 +48,9 @@ class AuthoringCatalogTests(unittest.TestCase):
         self.assertEqual(family_ids, expected_family_ids)
         semantic_ids = {item.attrib["id"] for item in items if item.attrib["id"].startswith("sem_")}
         self.assertEqual(len(semantic_ids), len(catalog["semanticStyles"]))
+        self.assertEqual(len(catalog["semanticStyles"]), 90)
+        self.assertNotIn("Stage Directions Prose 5-5", catalog["semanticStyles"])
+        self.assertNotIn("Stage Directions Prose 7-5", catalog["semanticStyles"])
 
 
     def test_every_ribbon_callback_is_defined_in_vba(self):
