@@ -53,14 +53,16 @@ Private Function BBIndentName(ByVal itemId As String) As String
 End Function
 
 Public Sub BBInsertPageBreak(ByVal control As Object)
+    Dim pageStyle As Style
     On Error GoTo Failed
     If Selection.Start <> Selection.Paragraphs(1).Range.Start Then
         MsgBox "Place the cursor at the beginning of the paragraph that must start on the new page.", vbExclamation, "BrailleBlaster"
         Exit Sub
     End If
+    Set pageStyle = ActiveDocument.Styles("BB Page Break First Paragraph")
     Selection.InsertBreak Type:=wdPageBreak
     Selection.Collapse Direction:=wdCollapseEnd
-    Selection.Paragraphs(1).Style = ActiveDocument.Styles("BB Page Break First Paragraph")
+    Selection.Paragraphs(1).Style = pageStyle
     Exit Sub
 Failed:
     MsgBox "Could not insert and mark the page break. Confirm that the custom paragraph style exists.", vbExclamation, "BrailleBlaster"
@@ -76,7 +78,7 @@ End Sub
 
 Private Sub BBInsertPageMarker(ByVal styleName As String, ByVal markerKind As String)
     Dim pageValue As String, markerText As String
-    Dim insertAt As Long, markerRange As Range
+    Dim insertAt As Long, markerRange As Range, markerStyle As Style
 
     pageValue = InputBox("Place the cursor in the first paragraph on the page, then enter its literal " & markerKind & " value:", "BrailleBlaster")
     If Len(Trim$(pageValue)) = 0 Then Exit Sub
@@ -86,11 +88,12 @@ Private Sub BBInsertPageMarker(ByVal styleName As String, ByVal markerKind As St
     End If
 
     On Error GoTo Failed
+    Set markerStyle = ActiveDocument.Styles(styleName)
     insertAt = Selection.Paragraphs(1).Range.Start
     markerText = Trim$(pageValue)
     ActiveDocument.Range(insertAt, insertAt).InsertBefore markerText & vbCr
     Set markerRange = ActiveDocument.Range(insertAt, insertAt + Len(markerText) + 1)
-    markerRange.Paragraphs(1).Style = ActiveDocument.Styles(styleName)
+    markerRange.Paragraphs(1).Style = markerStyle
     Exit Sub
 Failed:
     MsgBox "Could not insert marker. Confirm that the paragraph style '" & styleName & "' exists.", vbExclamation, "BrailleBlaster"
