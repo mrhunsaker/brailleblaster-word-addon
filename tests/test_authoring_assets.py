@@ -190,6 +190,22 @@ class TableNormalizationTests(unittest.TestCase):
         self.assertGreaterEqual(len(report), 3)
 
 
+
+    def test_namespace_declarations_referenced_by_mc_ignorable_survive(self):
+        xml = b'''<?xml version="1.0" encoding="UTF-8"?>
+        <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:w14="urn:word-2010" xmlns:w15="urn:word-2012"
+                    mc:Ignorable="w14 w15">
+          <w:body><w:tbl><w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>
+            <w:tr><w:tc><w:tcPr><w:gridSpan w:val="2"/></w:tcPr><w:p/></w:tc></w:tr>
+          </w:tbl></w:body>
+        </w:document>'''
+        output, _ = normalize_xml(xml, "word/document.xml")
+        ET.fromstring(output)
+        self.assertIn(b'xmlns:w15="urn:word-2012"', output)
+        self.assertIn(b'mc:Ignorable="w14 w15"', output)
+
     def test_sparse_row_grid_before_and_after_are_expanded_even_without_cells(self):
         xml = f"""<w:document xmlns:w="{qn('document')[1:].split('}')[0]}">
           <w:body><w:tbl><w:tblGrid><w:gridCol/><w:gridCol/><w:gridCol/><w:gridCol/></w:tblGrid>
