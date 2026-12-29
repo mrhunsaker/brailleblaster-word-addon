@@ -54,8 +54,13 @@ End Function
 
 Public Sub BBInsertPageBreak(ByVal control As Object)
     On Error GoTo Failed
+    If Selection.Start <> Selection.Paragraphs(1).Range.Start Then
+        MsgBox "Place the cursor at the beginning of the paragraph that must start on the new page.", vbExclamation, "BrailleBlaster"
+        Exit Sub
+    End If
     Selection.InsertBreak Type:=wdPageBreak
-    Selection.Paragraphs(1).Style = "BB Page Break First Paragraph"
+    Selection.Collapse Direction:=wdCollapseEnd
+    Selection.Paragraphs(1).Style = ActiveDocument.Styles("BB Page Break First Paragraph")
     Exit Sub
 Failed:
     MsgBox "Could not insert and mark the page break. Confirm that the custom paragraph style exists.", vbExclamation, "BrailleBlaster"
@@ -133,9 +138,15 @@ Public Sub BBPreflight(ByVal control As Object)
 End Sub
 
 Private Function BBCountPageFields(ByVal rng As Range) As Long
-    Dim f As Field
+    Dim f As Field, fieldCode As String, firstToken As String
     For Each f In rng.Fields
-        If InStr(1, f.Code.Text, "PAGE", vbTextCompare) > 0 Then BBCountPageFields = BBCountPageFields + 1
+        fieldCode = UCase$(Trim$(f.Code.Text))
+        If InStr(1, fieldCode, " ", vbBinaryCompare) > 0 Then
+            firstToken = Left$(fieldCode, InStr(1, fieldCode, " ", vbBinaryCompare) - 1)
+        Else
+            firstToken = fieldCode
+        End If
+        If firstToken = "PAGE" Then BBCountPageFields = BBCountPageFields + 1
     Next f
 End Function
 
