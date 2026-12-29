@@ -11,9 +11,11 @@ from pathlib import Path
 try:
     from docx import Document
     from lxml import etree
+    from tools.normalize_docx_tables import normalize_package
 except ImportError:  # pragma: no cover - CI installs python-docx
     Document = None
     etree = None
+    normalize_package = None
 
 
 MATH_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
@@ -86,6 +88,49 @@ class PandocOmmlTests(unittest.TestCase):
         self.assertIn(r"\sqrt{x}", math_nodes[1])
         self.assertIn("^{2}", math_nodes[2])
 
+
+
+@unittest.skipUnless(shutil.which("pandoc") and Document is not None and etree is not None
+                     and normalize_package is not None,
+                     "Pandoc 3 and python-docx are required for DOCX table integration tests")
+class PandocTableNormalizationTests(unittest.TestCase):
+    def test_merged_docx_table_becomes_rectangular_pandoc_table(self):
+        doc = Document()
+        table = doc.add_table(rows=3, cols=3)
+        table.cell(0, 0).text = "horizontal merge"
+        table.cell(0, 0).merge(table.cell(0, 1))
+        table.cell(1, 2).text = "vertical merge"
+        table.cell(1, 2).merge(table.cell(2, 2))
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "merged.docx"
+            normalized = Path(directory) / "normalized.docx"
+            doc.save(source)
+            changes = normalize_package(source, normalized)
+            self.assertGreaterEqual(len(changes), 2)
+            result = subprocess.run(
+                ["pandoc", "-f", "docx+styles+empty_paragraphs", "-t", "json", str(normalized)],
+                check=True, capture_output=True, text=True,
+            )
+            ast = json.loads(result.stdout)
+
+        spans = []
+
+        def visit(value):
+            if isinstance(value, list):
+                if (len(value) == 5 and isinstance(value[1], dict)
+                        and isinstance(value[2], int) and isinstance(value[3], int)
+                        and isinstance(value[4], list)):
+                    spans.append((value[2], value[3]))
+                for child in value:
+                    visit(child)
+            elif isinstance(value, dict):
+                for child in value.values():
+                    visit(child)
+
+        visit(ast)
+        self.assertTrue(spans, "Pandoc AST did not contain table cells")
+        self.assertTrue(all(row_span == 1 and col_span == 1 for row_span, col_span in spans), spans)
 
 if __name__ == "__main__":
     unittest.main()
