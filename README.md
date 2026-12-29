@@ -6,7 +6,7 @@ A Word authoring toolkit for creating DOCX documents that import predictably int
 
 This branch establishes a Windows-first VBA/Ribbon foundation:
 
-- Complete generated BANA paragraph-style catalog: 26 plain numeric styles, 216 prefixed styles across six families, and 92 semantic styles.
+- Complete generated BANA paragraph-style catalog: 26 plain numeric styles, 216 prefixed styles across six families, and 90 semantic styles.
 - Ribbon galleries for all catalogued prefixed and semantic styles, in addition to the dedicated 26-style numeric dropdown; automated tests verify the Ribbon and VBA callbacks map back to the exact catalog style names.
 - Ribbon controls for numeric indent styles, pagination markers, table checks, and compatibility preflight.
 - Commands for inserting a real page break and marking the first paragraph after it; native Word page breaks are supported by BrailleBlaster's existing DOCX import pipeline.
