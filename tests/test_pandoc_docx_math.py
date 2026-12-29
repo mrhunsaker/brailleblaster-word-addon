@@ -173,5 +173,80 @@ class PandocCustomStyleTests(unittest.TestCase):
 
         self.assertEqual(markers, list(examples))
 
+
+@unittest.skipUnless(
+    shutil.which("pandoc") and Document is not None and etree is not None
+    and __import__("os").environ.get("BBX_LUA_PATH")
+    and __import__("os").environ.get("DOCX_PAGE_BREAK_LUA_PATH"),
+    "Set BBX_LUA_PATH and DOCX_PAGE_BREAK_LUA_PATH to a BrailleBlaster checkout",
+)
+class BrailleBlasterBbxWriterTests(unittest.TestCase):
+    """Run the pinned production BBX writer with only the proposed marker branch injected."""
+
+    def test_print_page_styles_emit_bbx_page_num_blocks(self):
+        import os
+        from lxml import etree
+
+        writer_path = Path(os.environ["BBX_LUA_PATH"])
+        page_break_filter = Path(os.environ["DOCX_PAGE_BREAK_LUA_PATH"])
+        original = writer_path.read_text(encoding="utf-8")
+        anchor = '''    if customStyle == "BB Empty Paragraph" then
+      return '<bb:emptyParagraph />'
+    end
+'''
+        self.assertIn(anchor, original, "Upstream bbx.lua changed; re-check Div insertion point")
+        branch = anchor + '''
+    -- Add-in integration under test: both Word styles mean print-page labels.
+    if customStyle == "BB Print Page Number"
+      or customStyle == "BB Reference Page Number" then
+      local value = removeGenericTags(s)
+      value = string.gsub(value, "^%\s+", "")
+      value = string.gsub(value, "%\s+$", "")
+      if value == "" or string.match(value, "^[A-Za-z0-9%.%-]+$") == nil then
+        error(customStyle .. " must contain one plain print-page label")
+      end
+      return '<BLOCK bb:type="PAGE_NUM">' .. value .. '</BLOCK>'
+    end
+'''
+        patched = original.replace(anchor, branch, 1)
+
+        doc = Document()
+        examples = (
+            ("BB Print Page Number", "12"),
+            ("BB Print Page Number", "A-3"),
+            ("BB Reference Page Number", "xii"),
+        )
+        for style_name, label in examples:
+            if style_name not in doc.styles:
+                doc.styles.add_style(style_name, 1)
+            paragraph = doc.add_paragraph(label)
+            paragraph.style = style_name
+        doc.add_paragraph("Body after print-page markers")
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "page-markers.docx"
+            lua = root / "bbx-page-markers.lua"
+            output = root / "page-markers.bbx"
+            doc.save(source)
+            lua.write_text(patched, encoding="utf-8")
+            result = subprocess.run(
+                [
+                    "pandoc", "-f", "docx+styles+empty_paragraphs",
+                    f"--lua-filter={page_break_filter}", f"--to={lua}",
+                    f"--output={output}", str(source),
+                ],
+                check=True, capture_output=True, text=True,
+            )
+            self.assertTrue(output.exists(), result.stdout + result.stderr)
+            tree = etree.parse(str(output))
+
+        ns = {"bb": "http://brailleblaster.org/ns/bb"}
+        page_nodes = tree.xpath("//bb:BLOCK[@bb:type='PAGE_NUM']", namespaces=ns)
+        self.assertEqual([node.xpath("string(.)") for node in page_nodes], ["12", "A-3", "xii"])
+        self.assertEqual(len(tree.xpath("//bb:BLOCK[@bb:type='DEFAULT']", namespaces=ns)), 1)
+        self.assertNotIn("BB Print Page Number", etree.tostring(tree, encoding="unicode"))
+        self.assertNotIn("BB Reference Page Number", etree.tostring(tree, encoding="unicode"))
+
 if __name__ == "__main__":
     unittest.main()
