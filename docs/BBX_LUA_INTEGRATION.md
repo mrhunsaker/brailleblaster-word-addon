@@ -20,7 +20,7 @@ Both authoring styles represent the same semantic object: an explicit print-page
 1. Each marker is a standalone paragraph with exactly one of the named paragraph styles.
 2. The paragraph contains the literal page label only, for example `12`, `xii`, or `A-3`; do not include a visible prefix such as `[BB-PRINT-PAGE:...]`.
 3. Keep the print-page marker as the first body item on the corresponding print page. Do not leave the only page number in a header or footer.
-4. Keep a reference-page marker inline in its reference/TOC entry if the intended meaning is an inline page reference. A standalone marker paragraph is not equivalent to an inline reference.
+4. Both styles are standalone print-page markers; do not use either for an inline TOC/cross-reference page number.
 5. A marker must not contain multiple paragraphs, a table, an image, or an equation.
 6. Do not infer page numbers from Word's `PAGE` field during import. Field results may be stale; use explicit, verified values after final pagination.
 
@@ -49,7 +49,7 @@ Add these branches inside the existing `Div(s, attr)` function, immediately afte
     end
 ```
 
-This is a candidate patch, not yet a verified implementation. Before adopting it, verify Pandoc's exact `Div` input for a DOCX paragraph with each custom style. In particular, test whether `removeTags(s)` preserves escaped text and whether page-label text needs XML escaping before insertion into BBX. Reject unexpected nested markup rather than emitting malformed BBX.
+This is a candidate patch, not yet a verified implementation. Before adopting it, verify Pandoc's exact `Div` input for a DOCX paragraph with each custom style. The candidate deliberately accepts only ASCII letters, digits, periods, and hyphens. Verify this label grammar against actual print-page conventions before enabling it. Because accepted characters exclude XML metacharacters, the returned text cannot inject BBX markup. Empty labels and unexpected inline markup must fail rather than produce malformed BBX.
 
 ## Required end-to-end regression tests
 
@@ -67,7 +67,7 @@ Run the actual BrailleBlaster Pandoc command, including the production `bbx.lua`
 
 ## Integration order
 
-1. Confirm representative DOCX samples and accepted page-label formats.
+1. Confirm the accepted page-label grammar against representative print documents.
 2. Add the custom-style branches to the personal build's `bbx.lua` (last-stage customization, as planned).
 3. Add the end-to-end fixtures and assertions to the personal BrailleBlaster build.
 4. Verify the imported BBX opens in BrailleBlaster, that page-number navigation/formatting recognizes the nodes, and that a save/reopen round trip preserves them.
