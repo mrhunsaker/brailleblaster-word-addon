@@ -69,6 +69,7 @@ nav:
       - Changelog: changelog.md
       - BBX Lua integration contract: BBX_LUA_INTEGRATION.md
       - Release readiness: release-readiness.md
+      - Automated Word releases: automated-word-releases.md
 
 extra:
   social:
