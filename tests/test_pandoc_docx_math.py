@@ -51,6 +51,55 @@ def build_omml_fixture(path: Path) -> None:
     _run(base, "x")
     exponent = etree.SubElement(sup, f"{{{MATH_NS}}}sup")
     _run(exponent, "2")
+    # Matrix: [a b; c d].
+    p = doc.add_paragraph("Matrix: ")
+    omath = etree.SubElement(p._p, f"{{{MATH_NS}}}oMath")
+    matrix = etree.SubElement(omath, f"{{{MATH_NS}}}m")
+    for values in (("a", "b"), ("c", "d")):
+        row = etree.SubElement(matrix, f"{{{MATH_NS}}}mr")
+        for value in values:
+            cell = etree.SubElement(row, f"{{{MATH_NS}}}e")
+            _run(cell, value)
+
+    # Piecewise/cases expression.
+    p = doc.add_paragraph("Cases: ")
+    omath = etree.SubElement(p._p, f"{{{MATH_NS}}}oMath")
+    delimiter = etree.SubElement(omath, f"{{{MATH_NS}}}d")
+    dpr = etree.SubElement(delimiter, f"{{{MATH_NS}}}dPr")
+    beg = etree.SubElement(dpr, f"{{{MATH_NS}}}begChr")
+    beg.set(f"{{{MATH_NS}}}val", "{")
+    end = etree.SubElement(dpr, f"{{{MATH_NS}}}endChr")
+    end.set(f"{{{MATH_NS}}}val", "")
+    cases = etree.SubElement(delimiter, f"{{{MATH_NS}}}e")
+    for value in ("x, x>0", "0, x=0"):
+        row = etree.SubElement(cases, f"{{{MATH_NS}}}mr")
+        cell = etree.SubElement(row, f"{{{MATH_NS}}}e")
+        _run(cell, value)
+
+    # Integral and summation operators with lower/upper limits.
+    for label, operator in (("Integral: ", "∫"), ("Summation: ", "∑")):
+        p = doc.add_paragraph(label)
+        omath = etree.SubElement(p._p, f"{{{MATH_NS}}}oMath")
+        nary = etree.SubElement(omath, f"{{{MATH_NS}}}nary")
+        nary_pr = etree.SubElement(nary, f"{{{MATH_NS}}}naryPr")
+        chr_node = etree.SubElement(nary_pr, f"{{{MATH_NS}}}chr")
+        chr_node.set(f"{{{MATH_NS}}}val", operator)
+        sub = etree.SubElement(nary, f"{{{MATH_NS}}}sub")
+        _run(sub, "i=1")
+        sup = etree.SubElement(nary, f"{{{MATH_NS}}}sup")
+        _run(sup, "n")
+        expression = etree.SubElement(nary, f"{{{MATH_NS}}}e")
+        _run(expression, "x_i")
+
+    # Accent over a Greek symbol.
+    p = doc.add_paragraph("Accent and Greek: ")
+    omath = etree.SubElement(p._p, f"{{{MATH_NS}}}oMath")
+    accent = etree.SubElement(omath, f"{{{MATH_NS}}}acc")
+    accent_pr = etree.SubElement(accent, f"{{{MATH_NS}}}accPr")
+    chr_node = etree.SubElement(accent_pr, f"{{{MATH_NS}}}chr")
+    chr_node.set(f"{{{MATH_NS}}}val", "ˆ")
+    expression = etree.SubElement(accent, f"{{{MATH_NS}}}e")
+    _run(expression, "α")
     doc.save(path)
 
 
@@ -83,7 +132,7 @@ class PandocOmmlTests(unittest.TestCase):
                     visit(child)
 
         visit(ast)
-        self.assertEqual(len(math_nodes), 3, math_nodes)
+        self.assertEqual(len(math_nodes), 8, math_nodes)
         self.assertIn(r"\frac{1}{2}", math_nodes[0])
         self.assertIn(r"\sqrt{x}", math_nodes[1])
         self.assertIn("^{2}", math_nodes[2])
