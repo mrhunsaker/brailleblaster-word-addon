@@ -44,7 +44,7 @@ def build_omml_fixture(path: Path) -> None:
 
     p = doc.add_paragraph("Superscript: ")
     omath = etree.SubElement(p._p, f"{{{MATH_NS}}}oMath")
-    sup = etree.SubElement(omath, f"{{{MATH_NS}}}sup")
+    sup = etree.SubElement(omath, f"{{{MATH_NS}}}sSup")
     base = etree.SubElement(sup, f"{{{MATH_NS}}}e")
     _run(base, "x")
     exponent = etree.SubElement(sup, f"{{{MATH_NS}}}sup")
