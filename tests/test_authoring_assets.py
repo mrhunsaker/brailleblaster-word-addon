@@ -120,6 +120,7 @@ class AuthoringCatalogTests(unittest.TestCase):
         self.assertIn('If CStr(p.Style) <> "BB Page Break First Paragraph" Then', vba)
         self.assertNotIn('p.Next.Style', vba)
         self.assertIn('If Not BBIsValidPageLabel(pageValue) Then', vba)
+        self.assertGreaterEqual(vba.count('Selection.StoryType <> wdMainTextStory'), 2)
         self.assertIn('BBTableRowCount(tbl)', vba)
         self.assertIn('BBTableIsUniform(tbl)', vba)
         self.assertIn('unavailable (vertically merged cells)', vba)
