@@ -9,7 +9,6 @@ from PIL import Image, ImageDraw
 
 PINK = (244, 167, 200)
 BLACK = (0, 0, 0)
-WHITE = (255, 255, 255)
 SIZE = 96
 
 # Six-dot Braille cell: dot numbering 1-2-3 left, 4-5-6 right.
@@ -20,8 +19,11 @@ DOTS = {
 
 
 def base_icon() -> tuple[Image.Image, ImageDraw.ImageDraw]:
-    image = Image.new("RGB", (SIZE, SIZE), PINK)
+    # Use a fully opaque RGB canvas, not transparency or a palette color.
+    # Word's Ribbon image host must receive the same pink field in every BMP.
+    image = Image.new("RGB", (SIZE, SIZE), color=PINK)
     draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, SIZE - 1, SIZE - 1), fill=PINK)
     # Rounded outer tile keeps the pink field visually consistent in Word.
     draw.rounded_rectangle((2, 2, 93, 93), radius=13, fill=PINK, outline=BLACK, width=4)
     for x, y in DOTS.values():
