@@ -36,6 +36,7 @@ The project is an implementation foundation, not a claim of production-ready end
 
 - **Authoring:** styles, page breaks, print-page markers, tables, equations, and Ribbon controls.
 - **Import contract:** how DOCX structures flow through Pandoc and BBX, including the boundaries of the tests.
+- **BBX BANA style coverage:** all 332 catalogued BANA names, Word-friendly aliases, writer mapping, and validation limits.
 - **Development:** repository architecture, testing, CI, contribution rules, security reporting, and release criteria.
 
 ## Core interoperability rules
