@@ -9,8 +9,8 @@ This branch establishes a Windows-first VBA/Ribbon foundation:
 - Complete generated BANA paragraph-style catalog: 26 plain numeric styles, 216 prefixed styles across six families, and 92 semantic styles.
 - Ribbon galleries for all catalogued prefixed and semantic styles, in addition to the dedicated 26-style numeric dropdown; automated tests verify the Ribbon and VBA callbacks map back to the exact catalog style names.
 - Ribbon controls for numeric indent styles, pagination markers, table checks, and compatibility preflight.
-- Commands for inserting a real page break and marking the first paragraph after it.
-- Explicit print-page and reference-page markers in the document body.
+- Commands for inserting a real page break and marking the first paragraph after it; native Word page breaks are supported by BrailleBlaster's existing DOCX import pipeline.
+- Explicit print-page and reference-page authoring markers in the document body; these are not yet imported as BBX page numbers.
 - Table and math preflight checks, plus a Pandoc 3 OMML integration test for fractions, radicals, and superscripts.
 
 The repository contains reviewable source files, not compiled `.dotm` or `.dotx` files. See [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for assembly instructions and limitations.
