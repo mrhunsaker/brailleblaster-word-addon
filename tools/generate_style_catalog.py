@@ -77,8 +77,8 @@ def main() -> None:
                 tuple(map(int, re.search(r"(\d+-\d+)$", n).group(1).split("-"))), n
             ))
             for prefix in (
-                [name for name in ("L", "I", "E", "P", "G", "T") if name in families]
-                + sorted(name for name in families if name not in {"L", "I", "E", "P", "G", "T"})
+                [name for name in ("L", "P", "G", "E", "I", "T") if name in families]
+                + sorted(name for name in families if name not in {"L", "P", "G", "E", "I", "T"})
             )
         },
         "semanticStyles": [n for n in names if not PLAIN_NUMERIC.fullmatch(n)
