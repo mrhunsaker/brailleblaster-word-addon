@@ -22,7 +22,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y pandoc
-          python -m pip install python-docx pillow
+          python -m pip install python-docx pillow -r requirements-docs.txt
       - name: Regenerate and verify pinned BANA style catalog
         run: |
           cd brailleblaster
@@ -37,6 +37,8 @@ jobs:
           BBX_LUA_PATH: ${{ github.workspace }}/brailleblaster/brailleblaster-core/src/main/dist/programData/pandoc/lua/bbx.lua
           DOCX_PAGE_BREAK_LUA_PATH: ${{ github.workspace }}/brailleblaster/brailleblaster-core/src/main/dist/programData/pandoc/lua/docx-page-break.lua
         run: python -m unittest discover -s tests -v
+      - name: Build documentation site
+        run: zensical build
       - name: Build Word Ribbon icon bundle
         run: python tools/package_ribbon_assets.py --output dist
       - name: Upload Ribbon implementation bundle
