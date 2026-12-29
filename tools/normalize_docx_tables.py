@@ -11,10 +11,13 @@ from __future__ import annotations
 
 import argparse
 import copy
+import io
 import json
 import os
+import re
 import tempfile
 import zipfile
+from xml.sax.saxutils import quoteattr
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -57,8 +60,14 @@ def _int_attr(node: ET.Element | None, default: int = 0) -> int:
     return value
 
 def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[str, object]]]:
+    namespaces: dict[str, str] = {}
+    for _, (prefix, uri) in ET.iterparse(io.BytesIO(xml_bytes), events=("start-ns",)):
+        namespaces[prefix] = uri
+        if not (prefix.startswith("ns") and prefix[2:].isdigit()):
+            ET.register_namespace(prefix, uri)
     root = ET.fromstring(xml_bytes)
     report: list[dict[str, object]] = []
+    changed = False
 
     for table_index, table in enumerate(root.iter(qn("tbl")), start=1):
         rows = table.findall(qn("tr"))
@@ -87,6 +96,8 @@ def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[st
                 span = max(1, _int_attr(span_node, 1))
                 vmerge = props.find(qn("vMerge")) if props is not None else None
                 hmerge = props.find(qn("hMerge")) if props is not None else None
+                if span_node is not None or vmerge is not None or hmerge is not None:
+                    changed = True
                 if span > 1 or vmerge is not None or hmerge is not None:
                     merge_count += 1
 
@@ -110,6 +121,7 @@ def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[st
                 for tag in ("gridBefore", "gridAfter"):
                     node = tr_pr.find(qn(tag))
                     if node is not None:
+                        changed = True
                         tr_pr.remove(node)
 
             before_template = cells[0] if cells else ET.Element(qn("tc"))
@@ -127,6 +139,8 @@ def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[st
         # Rebuild each row to the same physical cell count.
         for row, expanded, row_index, merge_count in row_records:
             template = expanded[-1] if expanded else blank_cell_like(ET.Element(qn("tc")))
+            if len(expanded) < max_columns:
+                changed = True
             while len(expanded) < max_columns:
                 expanded.append(blank_cell_like(template))
             for old in row.findall(qn("tc")):
@@ -144,6 +158,8 @@ def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[st
 
         if grid is not None:
             grid_cols = grid.findall(qn("gridCol"))
+            if len(grid_cols) != max_columns:
+                changed = True
             while len(grid_cols) < max_columns:
                 clone = copy.deepcopy(grid_cols[-1]) if grid_cols else ET.Element(qn("gridCol"))
                 grid.append(clone)
@@ -151,7 +167,23 @@ def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[st
             while len(grid_cols) > max_columns:
                 grid.remove(grid_cols.pop())
 
-    return ET.tostring(root, encoding="utf-8", xml_declaration=True), report
+    if not changed:
+        return xml_bytes, report
+
+    serialized = ET.tostring(root, encoding="utf-8", xml_declaration=True).decode("utf-8")
+    root_match = re.search(r"<([A-Za-z_][\\w:.-]*)(?=[\\s/>])", serialized)
+    if root_match:
+        close = serialized.find(">", root_match.end())
+        if close >= 0:
+            root_tag = serialized[root_match.start():close]
+            declarations = []
+            for prefix, uri in namespaces.items():
+                attribute = "xmlns" if not prefix else "xmlns:" + prefix
+                if re.search(r"\\s" + re.escape(attribute) + r"\\s*=", root_tag) is None:
+                    declarations.append(" " + attribute + "=" + quoteattr(uri))
+            if declarations:
+                serialized = serialized[:close] + "".join(declarations) + serialized[close:]
+    return serialized.encode("utf-8"), report
 
 def normalize_package(source: Path, destination: Path) -> list[dict[str, object]]:
     if source.resolve() == destination.resolve():
