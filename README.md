@@ -72,7 +72,19 @@ The add-in inserts native Word page breaks and applies `BB Page Break First Para
 
 The pinned BrailleBlaster importer already has a native DOCX page-break path: its DOCX preprocessor recognizes `w:br w:type="page"` and active `w:pageBreakBefore` properties, the `docx-page-break.lua` filter emits BBX page-break nodes, and `FixPageBreak` applies new-page-before behavior.
 
-The add-in also provides `BB Print Page Number` and `BB Reference Page Number` body styles. **These are not supported by the stock importer yet.** A candidate `bbx.lua` mapping to `BLOCK PAGE_NUM` is documented and tested by injecting it into a temporary writer copy; the upstream writer is not modified. The mapping remains a late-stage change for the personal BrailleBlaster build.
+The add-in also provides BB Print Page Number and BB Reference Page Number body styles. The project-maintained writer at bbx/bbx.lua maps both to BLOCK bb:type="PAGE_NUM" and is tested directly with Pandoc 3. The stock BrailleBlaster writer is not modified; copying this writer into a personal BrailleBlaster build and validating the Kotlin/UTD post-processing remains a late-stage integration step.
+
+### BANA style mapping in the BBX writer
+
+The maintained writer includes a generated map for all **332 active BANA styles** in the pinned catalog: 26 numeric indent styles, 216 prefixed styles, and 90 semantic styles. It also maps Word-friendly aliases from the pinned bana-styles.properties file back to their canonical BANA style names. For recognized custom styles, the writer adds utd:overrideStyle to the outer BBX node while preserving the node's BBX type. Numeric styles, list paragraphs, page breaks, and page markers retain their dedicated handling.
+
+Regenerate the embedded map after changing the catalog or aliases:
+
+~~~sh
+python tools/generate_bbx_style_map.py
+~~~
+
+This establishes writer-level mapping coverage, not proof that every style's UTD formatting or braille output has been verified. See [BBX BANA style coverage](docs/bbx-style-coverage.md).
 
 ### Tables
 
@@ -99,7 +111,7 @@ Tests assert that Pandoc produces Math AST nodes and that the pinned production 
 | Word RibbonX/VBA | Source and static callback tests | Live desktop Word runtime and compiled template remain unverified |
 | BANA catalog | Regenerated against pinned upstream source | Update pin only with deliberate compatibility review |
 | Native page breaks | Pinned importer preprocessing/filter contract | Validate final pagination in the target application |
-| Print/reference labels | Candidate Lua mapping and injected-writer test | Not supported by stock importer |
+| Print/reference labels | Project BBX writer maps both styles to PAGE_NUM; Pandoc integration test | Stock importer remains unchanged; personal-build post-processing needs validation |
 | Tables | OOXML normalizer and Pandoc rectangular-cell test | Editorial meaning requires human review |
 | Math | Eight OMML forms through Pandoc and BBX writer | Downstream braille math translation not covered |
 | CI | Catalog, unit/integration tests, Ribbon packaging | Does not replace end-to-end application validation |
