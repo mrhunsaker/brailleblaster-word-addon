@@ -171,7 +171,7 @@ def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[st
         return xml_bytes, report
 
     serialized = ET.tostring(root, encoding="utf-8", xml_declaration=True).decode("utf-8")
-    root_match = re.search(r"<([A-Za-z_][\\w:.-]*)(?=[\\s/>])", serialized)
+    root_match = re.search(r"<([A-Za-z_][\w:.-]*)(?=[\s/>])", serialized)
     if root_match:
         close = serialized.find(">", root_match.end())
         if close >= 0:
@@ -179,7 +179,7 @@ def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[st
             declarations = []
             for prefix, uri in namespaces.items():
                 attribute = "xmlns" if not prefix else "xmlns:" + prefix
-                if re.search(r"\\s" + re.escape(attribute) + r"\\s*=", root_tag) is None:
+                if re.search(r"\s" + re.escape(attribute) + r"\s*=", root_tag) is None:
                     declarations.append(" " + attribute + "=" + quoteattr(uri))
             if declarations:
                 serialized = serialized[:close] + "".join(declarations) + serialized[close:]
