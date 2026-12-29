@@ -265,11 +265,15 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
             ("BB Print Page Number", "A-3"),
             ("BB Reference Page Number", "xii"),
         )
-        for style_name, label in examples:
+        for index, (style_name, label) in enumerate(examples):
             if style_name not in doc.styles:
                 doc.styles.add_style(style_name, 1)
             paragraph = doc.add_paragraph(label)
             paragraph.style = style_name
+            if index == 0:
+                from docx.enum.text import WD_BREAK
+                page_break = doc.add_paragraph()
+                page_break.add_run().add_break(WD_BREAK.PAGE)
         doc.add_paragraph("Body after print-page markers")
 
         with tempfile.TemporaryDirectory() as directory:
@@ -294,6 +298,10 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
         page_nodes = tree.xpath("//bb:BLOCK[@bb:type='PAGE_NUM']", namespaces=ns)
         self.assertEqual([node.xpath("string(.)") for node in page_nodes], ["12", "A-3", "xii"])
         self.assertEqual(len(tree.xpath("//bb:BLOCK[@bb:type='DEFAULT']", namespaces=ns)), 1)
+        breaks = tree.xpath("//*[local-name()='pageBreak']")
+        self.assertEqual(len(breaks), 1, etree.tostring(tree, encoding="unicode"))
+        document_order = list(tree.getroot().iter())
+        self.assertLess(document_order.index(breaks[0]), document_order.index(page_nodes[1]))
         self.assertNotIn("BB Print Page Number", etree.tostring(tree, encoding="unicode"))
         self.assertNotIn("BB Reference Page Number", etree.tostring(tree, encoding="unicode"))
 
