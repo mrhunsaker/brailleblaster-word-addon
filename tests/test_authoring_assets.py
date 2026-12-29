@@ -28,9 +28,19 @@ class AuthoringCatalogTests(unittest.TestCase):
 
     def test_ribbon_xml_is_well_formed_and_exposes_all_numeric_styles(self):
         ribbon = ET.parse(ROOT / "ribbon/customUI.xml").getroot()
-        labels = {item.attrib["label"] for item in ribbon.iter() if item.tag.endswith("item")}
+        items = [item for item in ribbon.iter() if item.tag.endswith("item")]
         catalog = json.loads((ROOT / "catalog/style-catalog.json").read_text(encoding="utf-8"))
-        self.assertEqual(labels, set(catalog["numericIndentStyles"]))
+        numeric = {item.attrib["label"] for item in items if item.attrib["id"].startswith("i")}
+        self.assertEqual(numeric, set(catalog["numericIndentStyles"]))
+        family_ids = {item.attrib["id"] for item in items if item.attrib["id"].startswith("fam_")}
+        expected_family_ids = {
+            "fam_" + name.replace("-", "_")
+            for names in catalog["prefixedIndentFamilies"].values()
+            for name in names
+        }
+        self.assertEqual(family_ids, expected_family_ids)
+        semantic_ids = {item.attrib["id"] for item in items if item.attrib["id"].startswith("sem_")}
+        self.assertEqual(len(semantic_ids), len(catalog["semanticStyles"])))
 
     def test_explicit_page_marker_styles_are_declared(self):
         catalog = json.loads((ROOT / "catalog/style-catalog.json").read_text(encoding="utf-8"))
@@ -53,7 +63,7 @@ class AuthoringCatalogTests(unittest.TestCase):
                 '</styleDefinitions>',
                 encoding="utf-8",
             )
-            properties.write_text("L1-3=List 1\\n", encoding="utf-8")
+            properties.write_text("L1-3=List 1" + chr(10), encoding="utf-8")
             subprocess.run(
                 [
                     "python", str(ROOT / "tools/generate_style_catalog.py"),
