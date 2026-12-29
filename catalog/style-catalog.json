@@ -324,8 +324,6 @@
     "Footnote",
     "Prose Play 1-3",
     "Prose Play 5-3",
-    "Stage Directions Prose 5-5",
-    "Stage Directions Prose 7-5",
     "Stage Directions 7-7",
     "Stage Directions 9-7",
     "Verse Play 1-5",
@@ -1814,16 +1812,6 @@
     "Prose Play 5-3": {
       "indent": "2",
       "firstLineIndent": "4"
-    },
-    "Stage Directions Prose 5-5": {
-      "indent": "4",
-      "linesBefore": "1",
-      "firstLineIndent": "4"
-    },
-    "Stage Directions Prose 7-5": {
-      "indent": "4",
-      "linesBefore": "1",
-      "firstLineIndent": "6"
     },
     "Stage Directions 7-7": {
       "indent": "6",
