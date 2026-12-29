@@ -95,8 +95,12 @@ def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[st
                     if node is not None:
                         tr_pr.remove(node)
 
-            expanded = [blank_cell_like(cells[0]) for _ in range(before)] + expanded if before and cells else expanded
-            expanded.extend(blank_cell_like(cells[-1]) for _ in range(after) if cells)
+            before_template = cells[0] if cells else ET.Element(qn("tc"))
+            after_template = cells[-1] if cells else before_template
+            if before:
+                expanded = [blank_cell_like(before_template) for _ in range(before)] + expanded
+            if after:
+                expanded.extend(blank_cell_like(after_template) for _ in range(after))
             max_columns = max(max_columns, len(expanded))
             row_records.append((row, expanded, row_index, merge_count))
 
@@ -133,6 +137,9 @@ def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[st
     return ET.tostring(root, encoding="utf-8", xml_declaration=True), report
 
 def normalize_package(source: Path, destination: Path) -> list[dict[str, object]]:
+    if source.resolve() == destination.resolve():
+        raise ValueError("source and destination must be different files")
+    destination.parent.mkdir(parents=True, exist_ok=True)
     report: list[dict[str, object]] = []
     with zipfile.ZipFile(source, "r") as zin, zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
@@ -142,8 +149,9 @@ def normalize_package(source: Path, destination: Path) -> list[dict[str, object]
                     data, changes = normalize_xml(data, item.filename)
                     report.extend(changes)
                 except ET.ParseError:
-                    # Non-document XML parts (for example custom XML) are copied unchanged.
-                    pass
+                    # A malformed Word XML part must not be silently shipped as
+                    # "normalized"; fail rather than create a misleading output.
+                    raise
             zout.writestr(item, data)
     return report
 
