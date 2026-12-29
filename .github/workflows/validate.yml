@@ -10,6 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: aphtech/brailleblaster
+          ref: 438c5dfbca274f9150196a5417b8286a4fbdb709
+          path: brailleblaster
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
@@ -18,5 +23,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pandoc
           python -m pip install python-docx
-      - name: Validate catalog, RibbonX, tables, and Pandoc math
+      - name: Validate catalog, RibbonX, tables, Pandoc math, and BBX writer integration
+        env:
+          BBX_LUA_PATH: ${{ github.workspace }}/brailleblaster/brailleblaster-core/src/main/dist/programData/pandoc/lua/bbx.lua
+          DOCX_PAGE_BREAK_LUA_PATH: ${{ github.workspace }}/brailleblaster/brailleblaster-core/src/main/dist/programData/pandoc/lua/docx-page-break.lua
         run: python -m unittest discover -s tests -v
