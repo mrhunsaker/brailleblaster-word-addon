@@ -12,7 +12,7 @@ from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn as docx_qn
 
-from tools.normalize_docx_tables import normalize_xml, qn
+from tools.normalize_docx_tables import normalize_package, normalize_xml, qn
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -179,6 +179,30 @@ class TableNormalizationTests(unittest.TestCase):
         root = ET.fromstring(output)
         rows = root.findall(".//" + qn("tr"))
         self.assertEqual([len(row.findall(qn("tc"))) for row in rows], [4, 4])
+
+
+    def test_package_failure_does_not_leave_partial_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            source = root / "broken.docx"
+            output = root / "normalized.docx"
+            with zipfile.ZipFile(source, "w") as package:
+                package.writestr("word/document.xml", b"<w:document")
+            with self.assertRaises(ET.ParseError):
+                normalize_package(source, output)
+            self.assertFalse(output.exists())
+            self.assertEqual(
+                sorted(path.name for path in root.iterdir()),
+                ["broken.docx"],
+            )
+
+    def test_package_normalizer_rejects_same_source_and_destination(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = pathlib.Path(directory) / "source.docx"
+            with zipfile.ZipFile(source, "w") as package:
+                package.writestr("word/document.xml", b"<w:document/>")
+            with self.assertRaises(ValueError):
+                normalize_package(source, source)
 
     def test_nested_tables_are_rejected(self):
         xml = f"""<w:document xmlns:w="{qn('document')[1:].split('}')[0]}">
