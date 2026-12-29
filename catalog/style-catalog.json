@@ -1,5 +1,10 @@
 {
-  "source": "BANA.styleDefs.xml numeric names recorded in proposal v1.1; verify against upstream XML before release",
+  "source": {
+    "repository": "aphtech/brailleblaster",
+    "ref": "default branch at generation time",
+    "styleDefinitions": "brailleblaster-core/src/main/dist/programData/utd/BANA.styleDefs.xml",
+    "friendlyNames": "brailleblaster-core/src/main/dist/programData/lang/bana-styles.properties"
+  },
   "numericIndentStyles": [
     "1-1",
     "1-3",
@@ -28,43 +33,1512 @@
     "11-9",
     "11-11"
   ],
+  "prefixedIndentFamilies": {
+    "P": [
+      "P1-3",
+      "P1-5",
+      "P1-7",
+      "P1-9",
+      "P1-11",
+      "P1-13",
+      "P1-15",
+      "P1-17",
+      "P3-5",
+      "P3-7",
+      "P3-9",
+      "P3-11",
+      "P3-13",
+      "P3-15",
+      "P3-17",
+      "P5-7",
+      "P5-9",
+      "P5-11",
+      "P5-13",
+      "P5-15",
+      "P5-17",
+      "P7-9",
+      "P7-11",
+      "P7-13",
+      "P7-15",
+      "P7-17",
+      "P9-11",
+      "P9-13",
+      "P9-15",
+      "P9-17",
+      "P11-13",
+      "P11-15",
+      "P11-17",
+      "P13-15",
+      "P13-17",
+      "P15-17"
+    ],
+    "I": [
+      "I1-3",
+      "I1-5",
+      "I1-7",
+      "I1-9",
+      "I1-11",
+      "I1-13",
+      "I1-15",
+      "I1-17",
+      "I3-5",
+      "I3-7",
+      "I3-9",
+      "I3-11",
+      "I3-13",
+      "I3-15",
+      "I3-17",
+      "I5-7",
+      "I5-9",
+      "I5-11",
+      "I5-13",
+      "I5-15",
+      "I5-17",
+      "I7-9",
+      "I7-11",
+      "I7-13",
+      "I7-15",
+      "I7-17",
+      "I9-11",
+      "I9-13",
+      "I9-15",
+      "I9-17",
+      "I11-13",
+      "I11-15",
+      "I11-17",
+      "I13-15",
+      "I13-17",
+      "I15-17"
+    ],
+    "T": [
+      "T1-3",
+      "T1-5",
+      "T1-7",
+      "T1-9",
+      "T1-11",
+      "T1-13",
+      "T1-15",
+      "T1-17",
+      "T3-5",
+      "T3-7",
+      "T3-9",
+      "T3-11",
+      "T3-13",
+      "T3-15",
+      "T3-17",
+      "T5-7",
+      "T5-9",
+      "T5-11",
+      "T5-13",
+      "T5-15",
+      "T5-17",
+      "T7-9",
+      "T7-11",
+      "T7-13",
+      "T7-15",
+      "T7-17",
+      "T9-11",
+      "T9-13",
+      "T9-15",
+      "T9-17",
+      "T11-13",
+      "T11-15",
+      "T11-17",
+      "T13-15",
+      "T13-17",
+      "T15-17"
+    ]
+  },
   "semanticStyles": [
-    "Body Text",
+    "DEFAULT",
+    "Span",
+    "Sidebar",
+    "Base box",
+    "Heading",
+    "Dont Split",
+    "List Item",
+    "Base Glossary Term",
+    "Exercise Item",
+    "matrix",
+    "none",
+    "Table",
+    "Listed Table",
+    "Simple Table",
+    "Facing Table",
+    "Stairstep Table",
+    "Linear Table",
+    "Spatial Math",
+    "Spatial Math Line Break",
+    "Number Line",
+    "Matrix",
+    "Template",
+    "Spatial Grid",
+    "TableRow",
+    "TableCell",
+    "TopBox",
+    "TRNote",
+    "TPage",
+    "TPageElement",
+    "TPageElement 3-1",
+    "Transcriber Notes TPage Element",
+    "TPage Heading",
+    "Special Symbol Heading",
+    "lineBreak",
+    "defaultBook",
+    "Volume End",
+    "Volume",
+    "Base Play",
     "Blocked Text",
     "Blocked Text Skip",
+    "Body Text",
+    "Centered Text",
     "Displayed 3-5",
     "Displayed Blocked Text",
     "Displayed Body Text",
-    "Centered Heading",
-    "Cell 5 Heading",
-    "Cell 7 Heading",
     "Caption",
     "Description",
-    "Source Citation",
-    "Footnote",
-    "Transcriber's Note",
-    "Alphabetic Division",
-    "Guide Word",
-    "Box",
-    "Full Box",
-    "Color Box",
-    "Color Full Box",
-    "Glossary",
+    "List Tag",
+    "Poetic Stanza",
     "Incidental Note with Heading",
     "Incidental Note without Heading",
-    "Prose Play",
-    "Verse Play",
+    "Footnote",
+    "Stage Directions Prose 5-5",
+    "Stage Directions Prose 7-5",
     "Stage Directions 7-7",
-    "Stage Directions 9-7"
+    "Stage Directions 9-7",
+    "TOC Page",
+    "Volume TOC",
+    "TOC Volume Split",
+    "TOC",
+    "Alphabetic Division",
+    "Attribution",
+    "Source Citation",
+    "Guide Word",
+    "Line Number",
+    "Note Separation Line",
+    "Note Separation Line No Blank",
+    "Prose",
+    "Math",
+    "Page",
+    "Line Break",
+    "Image Placeholder",
+    "Table TN Heading",
+    "Double Spaced"
   ],
+  "friendlyNames": {
+    "Centered Heading": "Heading 1",
+    "Cell 5 Heading": "Heading 2",
+    "Cell 7 Heading": "Heading 3",
+    "L1-3": "List 1",
+    "L1-5": "List 2a",
+    "L3-5": "List 2b",
+    "L1-7": "List 3a",
+    "L3-7": "List 3b",
+    "L5-7": "List 3c",
+    "L1-9": "List 4a",
+    "L3-9": "List 4b",
+    "L5-9": "List 4c",
+    "L7-9": "List 4d",
+    "L1-11": "List 5a",
+    "L3-11": "List 5b",
+    "L5-11": "List 5c",
+    "L7-11": "List 5d",
+    "L9-11": "List 5e",
+    "L1-13": "List 6a",
+    "L3-13": "List 6b",
+    "L5-13": "List 6c",
+    "L7-13": "List 6d",
+    "L9-13": "List 6e",
+    "L11-13": "List 6f",
+    "L1-15": "List 7a",
+    "L3-15": "List 7b",
+    "L5-15": "List 7c",
+    "L7-15": "List 7d",
+    "L9-15": "List 7e",
+    "L11-15": "List 7f",
+    "L13-15": "List 7g",
+    "L1-17": "List 8a",
+    "L3-17": "List 8b",
+    "L5-17": "List 8c",
+    "L7-17": "List 8d",
+    "L9-17": "List 8e",
+    "L11-17": "List 8f",
+    "L13-17": "List 8g",
+    "L15-17": "List 8h",
+    "I1-3": "Index 1",
+    "I1-5": "Index 2a",
+    "I3-5": "Index 2b",
+    "I1-7": "Index 3a",
+    "I3-7": "Index 3b",
+    "I5-7": "Index 3c",
+    "I1-9": "Index 4a",
+    "I3-9": "Index 4b",
+    "I5-9": "Index 4c",
+    "I7-9": "Index 4d",
+    "I1-11": "Index 5a",
+    "I3-11": "Index 5b",
+    "I5-11": "Index 5c",
+    "I7-11": "Index 5d",
+    "I9-11": "Index 5e",
+    "I1-13": "Index 6a",
+    "I3-13": "Index 6b",
+    "I5-13": "Index 6c",
+    "I7-13": "Index 6d",
+    "I9-13": "Index 6e",
+    "I11-13": "Index 6f",
+    "I1-15": "Index 7a",
+    "I3-15": "Index 7b",
+    "I5-15": "Index 7c",
+    "I7-15": "Index 7d",
+    "I9-15": "Index 7e",
+    "I11-15": "Index 7f",
+    "I13-15": "Index 7g",
+    "I1-17": "Index 8a",
+    "I3-17": "Index 8b",
+    "I5-17": "Index 8c",
+    "I7-17": "Index 8d",
+    "I9-17": "Index 8e",
+    "I11-17": "Index 8f",
+    "I13-17": "Index 8g",
+    "I15-17": "Index 8h",
+    "E1-3": "Exercise 1",
+    "E1-5": "Exercise 2a",
+    "E3-5": "Exercise 2b",
+    "E1-7": "Exercise 3a",
+    "E3-7": "Exercise 3b",
+    "E5-7": "Exercise 3c",
+    "E1-9": "Exercise 4a",
+    "E3-9": "Exercise 4b",
+    "E5-9": "Exercise 4c",
+    "E7-9": "Exercise 4d",
+    "E1-11": "Exercise 5a",
+    "E3-11": "Exercise 5b",
+    "E5-11": "Exercise 5c",
+    "E7-11": "Exercise 5d",
+    "E9-11": "Exercise 5e",
+    "E1-13": "Exercise 6a",
+    "E3-13": "Exercise 6b",
+    "E5-13": "Exercise 6c",
+    "E7-13": "Exercise 6d",
+    "E9-13": "Exercise 6e",
+    "E11-13": "Exercise 6f",
+    "E1-15": "Exercise 7a",
+    "E3-15": "Exercise 7b",
+    "E5-15": "Exercise 7c",
+    "E7-15": "Exercise 7d",
+    "E9-15": "Exercise 7e",
+    "E11-15": "Exercise 7f",
+    "E13-15": "Exercise 7g",
+    "E1-17": "Exercise 8a",
+    "E3-17": "Exercise 8b",
+    "E5-17": "Exercise 8c",
+    "E7-17": "Exercise 8d",
+    "E9-17": "Exercise 8e",
+    "E11-17": "Exercise 8f",
+    "E13-17": "Exercise 8g",
+    "E15-17": "Exercise 8h",
+    "P1-3": "Poetry 1",
+    "P1-5": "Poetry 2a",
+    "P3-5": "Poetry 2b",
+    "P1-7": "Poetry 3a",
+    "P3-7": "Poetry 3b",
+    "P5-7": "Poetry 3c",
+    "P1-9": "Poetry 4a",
+    "P3-9": "Poetry 4b",
+    "P5-9": "Poetry 4c",
+    "P7-9": "Poetry 4d",
+    "P1-11": "Poetry 5a",
+    "P3-11": "Poetry 5b",
+    "P5-11": "Poetry 5c",
+    "P7-11": "Poetry 5d",
+    "P9-11": "Poetry 5e",
+    "P1-13": "Poetry 6a",
+    "P3-13": "Poetry 6b",
+    "P5-13": "Poetry 6c",
+    "P7-13": "Poetry 6d",
+    "P9-13": "Poetry 6e",
+    "P11-13": "Poetry 6f",
+    "P1-15": "Poetry 7a",
+    "P3-15": "Poetry 7b",
+    "P5-15": "Poetry 7c",
+    "P7-15": "Poetry 7d",
+    "P9-15": "Poetry 7e",
+    "P11-15": "Poetry 7f",
+    "P13-15": "Poetry 7g",
+    "P1-17": "Poetry 8a",
+    "P3-17": "Poetry 8b",
+    "P5-17": "Poetry 8c",
+    "P7-17": "Poetry 8d",
+    "P9-17": "Poetry 8e",
+    "P11-17": "Poetry 8f",
+    "P13-17": "Poetry 8g",
+    "P15-17": "Poetry 8h",
+    "G1-3": "Glossary 1",
+    "G1-5": "Glossary 2a",
+    "G3-5": "Glossary 2b",
+    "G1-7": "Glossary 3a",
+    "G3-7": "Glossary 3b",
+    "G5-7": "Glossary 3c",
+    "G1-9": "Glossary 4a",
+    "G3-9": "Glossary 4b",
+    "G5-9": "Glossary 4c",
+    "G7-9": "Glossary 4d",
+    "G1-11": "Glossary 5a",
+    "G3-11": "Glossary 5b",
+    "G5-11": "Glossary 5c",
+    "G7-11": "Glossary 5d",
+    "G9-11": "Glossary 5e",
+    "G1-13": "Glossary 6a",
+    "G3-13": "Glossary 6b",
+    "G5-13": "Glossary 6c",
+    "G7-13": "Glossary 6d",
+    "G9-13": "Glossary 6e",
+    "G11-13": "Glossary 6f",
+    "G1-15": "Glossary 7a",
+    "G3-15": "Glossary 7b",
+    "G5-15": "Glossary 7c",
+    "G7-15": "Glossary 7d",
+    "G9-15": "Glossary 7e",
+    "G11-15": "Glossary 7f",
+    "G13-15": "Glossary 7g",
+    "G1-17": "Glossary 8a",
+    "G3-17": "Glossary 8b",
+    "G5-17": "Glossary 8c",
+    "G7-17": "Glossary 8d",
+    "G9-17": "Glossary 8e",
+    "G11-17": "Glossary 8f",
+    "G13-17": "Glossary 8g",
+    "G15-17": "Glossary 8h",
+    "GD1-3": "Glossary Definition 1",
+    "GD1-5": "Glossary Definition 2a",
+    "GD3-5": "Glossary Definition 2b",
+    "GD1-7": "Glossary Definition 3a",
+    "GD3-7": "Glossary Definition 3b",
+    "GD5-7": "Glossary Definition 3c",
+    "GD1-9": "Glossary Definition 4a",
+    "GD3-9": "Glossary Definition 4b",
+    "GD5-9": "Glossary Definition 4c",
+    "GD7-9": "Glossary Definition 4d",
+    "GD1-11": "Glossary Definition 5a",
+    "GD3-11": "Glossary Definition 5b",
+    "GD5-11": "Glossary Definition 5c",
+    "GD7-11": "Glossary Definition 5d",
+    "GD9-11": "Glossary Definition 5e",
+    "Transcriber Note": "Transcriber's Note"
+  },
+  "styleProperties": {
+    "DEFAULT": {},
+    "Span": {},
+    "Sidebar": {
+      "linesBefore": "2",
+      "linesAfter": "2",
+      "indent": "0",
+      "firstLineIndent": "2"
+    },
+    "Base box": {
+      "linesBefore": "2",
+      "linesAfter": "2",
+      "firstLineIndent": "0",
+      "indent": "0"
+    },
+    "Heading": {
+      "linesBefore": "2",
+      "position": "START"
+    },
+    "Dont Split": {
+      "dontSplit": "true"
+    },
+    "List Item": {
+      "linesBefore": "2",
+      "position": "START"
+    },
+    "Base Glossary Term": {
+      "rightPadding": "1",
+      "skipNumberLines": "BOTTOM"
+    },
+    "Exercise Item": {
+      "linesBefore": "2"
+    },
+    "matrix": {
+      "align": "COLUMN_LEFT"
+    },
+    "none": {},
+    "Table": {
+      "linesBefore": "2",
+      "position": "START"
+    },
+    "Listed Table": {
+      "linesBefore": "2",
+      "position": "START"
+    },
+    "Simple Table": {
+      "linesBefore": "2",
+      "position": "START"
+    },
+    "Facing Table": {
+      "linesBefore": "2",
+      "position": "START"
+    },
+    "Stairstep Table": {
+      "linesBefore": "2",
+      "position": "START"
+    },
+    "Linear Table": {
+      "linesBefore": "2",
+      "position": "START"
+    },
+    "Spatial Math": {
+      "indent": "0",
+      "align": "COLUMN_LEFT",
+      "dontSplit": "true",
+      "linesBefore": "1",
+      "linesAfter": "1"
+    },
+    "Spatial Math Line Break": {
+      "indent": "0",
+      "align": "COLUMN_LEFT",
+      "dontSplit": "true",
+      "linesBefore": "1",
+      "linesAfter": "2"
+    },
+    "Number Line": {
+      "linesBefore": "2",
+      "linesAfter": "2",
+      "indent": "0",
+      "align": "COLUMN_LEFT",
+      "dontSplit": "true"
+    },
+    "Matrix": {
+      "linesBefore": "2",
+      "linesAfter": "2",
+      "indent": "0",
+      "align": "COLUMN_LEFT",
+      "dontSplit": "true"
+    },
+    "Template": {
+      "linesBefore": "2",
+      "linesAfter": "2",
+      "indent": "0",
+      "align": "COLUMN_LEFT",
+      "dontSplit": "true"
+    },
+    "Spatial Grid": {
+      "linesBefore": "2",
+      "linesAfter": "2",
+      "indent": "0",
+      "align": "COLUMN_LEFT",
+      "dontSplit": "true"
+    },
+    "TableRow": {
+      "isTableRow": "true"
+    },
+    "TableCell": {
+      "linesBefore": "1",
+      "isTableCell": "true"
+    },
+    "TopBox": {},
+    "TRNote": {
+      "indent": "4",
+      "firstLineIndent": "6",
+      "linesBefore": "1"
+    },
+    "TPage": {
+      "braillePageNumberFormat": "T_PAGE",
+      "format": "TPAGE"
+    },
+    "TPageElement": {
+      "indent": "2",
+      "firstLineIndent": "0",
+      "linesBefore": "1"
+    },
+    "TPageElement 3-1": {
+      "indent": "0",
+      "firstLineIndent": "2",
+      "linesBefore": "1"
+    },
+    "Transcriber Notes TPage Element": {
+      "indent": "0",
+      "firstLineIndent": "2",
+      "linesBefore": "1"
+    },
+    "TPage Heading": {
+      "linesBefore": "1",
+      "linesAfter": "2",
+      "align": "CENTERED",
+      "indent": "3",
+      "lineLength": "-3"
+    },
+    "Special Symbol Heading": {
+      "linesBefore": "2",
+      "linesAfter": "1",
+      "firstLineIndent": "4",
+      "indent": "4"
+    },
+    "lineBreak": {
+      "linesBefore": "1"
+    },
+    "defaultBook": {},
+    "Volume End": {
+      "newPagesAfter": "1",
+      "volumeEnd": "true",
+      "indent": "0",
+      "firstLineIndent": "2",
+      "linesBefore": "1",
+      "align": "CENTERED"
+    },
+    "Volume": {},
+    "Base Play": {
+      "linesBefore": "2"
+    },
+    "Blocked Text": {
+      "indent": "0",
+      "firstLineIndent": "0",
+      "linesBefore": "1"
+    },
+    "Blocked Text Skip": {
+      "indent": "0",
+      "firstLineIndent": "0",
+      "linesBefore": "1"
+    },
+    "Body Text": {
+      "indent": "0",
+      "firstLineIndent": "2",
+      "linesBefore": "1"
+    },
+    "Centered Text": {
+      "align": "CENTERED",
+      "indent": "3",
+      "lineLength": "-3",
+      "linesBefore": "1",
+      "linesAfter": "1"
+    },
+    "Displayed 3-5": {
+      "indent": "4",
+      "firstLineIndent": "2",
+      "linesBefore": "2",
+      "linesAfter": "2"
+    },
+    "Displayed Blocked Text": {
+      "indent": "2",
+      "firstLineIndent": "2",
+      "linesBefore": "2",
+      "linesAfter": "2"
+    },
+    "Displayed Body Text": {
+      "indent": "2",
+      "firstLineIndent": "4",
+      "linesBefore": "2",
+      "linesAfter": "2"
+    },
+    "Caption": {
+      "indent": "4",
+      "firstLineIndent": "6",
+      "linesBefore": "1"
+    },
+    "Description": {
+      "indent": "4",
+      "firstLineIndent": "6",
+      "linesBefore": "1"
+    },
+    "List Tag": {
+      "linesBefore": "2",
+      "linesAfter": "2"
+    },
+    "Poetic Stanza": {
+      "linesBefore": "2"
+    },
+    "P1-3": {
+      "indent": "2",
+      "linesBefore": "1",
+      "firstLineIndent": "0",
+      "format": "LINENUMBER"
+    },
+    "P1-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "0",
+      "format": "LINENUMBER"
+    },
+    "P3-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "2",
+      "format": "LINENUMBER"
+    },
+    "P1-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "0",
+      "format": "LINENUMBER"
+    },
+    "P3-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "2",
+      "format": "LINENUMBER"
+    },
+    "P5-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "4",
+      "format": "LINENUMBER"
+    },
+    "P1-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "0",
+      "format": "LINENUMBER"
+    },
+    "P3-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "2",
+      "format": "LINENUMBER"
+    },
+    "P5-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "4",
+      "format": "LINENUMBER"
+    },
+    "P7-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "6",
+      "format": "LINENUMBER"
+    },
+    "P1-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "0",
+      "format": "LINENUMBER"
+    },
+    "P3-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "2",
+      "format": "LINENUMBER"
+    },
+    "P5-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "4",
+      "format": "LINENUMBER"
+    },
+    "P7-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "6",
+      "format": "LINENUMBER"
+    },
+    "P9-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "8",
+      "format": "LINENUMBER"
+    },
+    "P1-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "0",
+      "format": "LINENUMBER"
+    },
+    "P3-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "2",
+      "format": "LINENUMBER"
+    },
+    "P5-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "4",
+      "format": "LINENUMBER"
+    },
+    "P7-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "6",
+      "format": "LINENUMBER"
+    },
+    "P9-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "8",
+      "format": "LINENUMBER"
+    },
+    "P11-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "10",
+      "format": "LINENUMBER"
+    },
+    "P1-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "0",
+      "format": "LINENUMBER"
+    },
+    "P3-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "2",
+      "format": "LINENUMBER"
+    },
+    "P5-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "4",
+      "format": "LINENUMBER"
+    },
+    "P7-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "6",
+      "format": "LINENUMBER"
+    },
+    "P9-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "8",
+      "format": "LINENUMBER"
+    },
+    "P11-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "10",
+      "format": "LINENUMBER"
+    },
+    "P13-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "12",
+      "format": "LINENUMBER"
+    },
+    "P1-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "0",
+      "format": "LINENUMBER"
+    },
+    "P3-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "2",
+      "format": "LINENUMBER"
+    },
+    "P5-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "4",
+      "format": "LINENUMBER"
+    },
+    "P7-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "6",
+      "format": "LINENUMBER"
+    },
+    "P9-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "8",
+      "format": "LINENUMBER"
+    },
+    "P11-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "10",
+      "format": "LINENUMBER"
+    },
+    "P13-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "12",
+      "format": "LINENUMBER"
+    },
+    "P15-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "14",
+      "format": "LINENUMBER"
+    },
+    "I1-3": {
+      "indent": "2",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "I1-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "I3-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "I1-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "I3-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "I5-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "I1-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "I3-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "I5-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "I7-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "I1-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "I3-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "I5-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "I7-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "I9-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "I1-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "I3-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "I5-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "I7-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "I9-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "I11-13": {
+      "indent": "12",
+      "linesBefore": "1",
+      "firstLineIndent": "10"
+    },
+    "I1-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "I3-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "I5-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "I7-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "I9-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "I11-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "10"
+    },
+    "I13-15": {
+      "indent": "14",
+      "linesBefore": "1",
+      "firstLineIndent": "12"
+    },
+    "I1-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "I3-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "I5-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "I7-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "I9-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "I11-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "10"
+    },
+    "I13-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "12"
+    },
+    "I15-17": {
+      "indent": "16",
+      "linesBefore": "1",
+      "firstLineIndent": "14"
+    },
+    "1-1": {
+      "indent": "0",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "1-3": {
+      "indent": "2",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "1-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "1-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "1-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "1-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "3-1": {
+      "indent": "0",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "3-3": {
+      "indent": "2",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "3-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "3-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "3-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "3-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "2"
+    },
+    "5-3": {
+      "indent": "2",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "5-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "5-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "5-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "5-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "7-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "7-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "7-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "7-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "9-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "9-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "9-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "11-9": {
+      "indent": "8",
+      "linesBefore": "1",
+      "firstLineIndent": "10"
+    },
+    "11-11": {
+      "indent": "10",
+      "linesBefore": "1",
+      "firstLineIndent": "10"
+    },
+    "Incidental Note with Heading": {
+      "indent": "4",
+      "firstLineIndent": "4",
+      "linesBefore": "2",
+      "linesAfter": "2"
+    },
+    "Incidental Note without Heading": {
+      "indent": "4",
+      "firstLineIndent": "6",
+      "linesBefore": "2",
+      "linesAfter": "2"
+    },
+    "Footnote": {
+      "indent": "2",
+      "linesBefore": "1",
+      "firstLineIndent": "0"
+    },
+    "Stage Directions Prose 5-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "4"
+    },
+    "Stage Directions Prose 7-5": {
+      "indent": "4",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "Stage Directions 7-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "6"
+    },
+    "Stage Directions 9-7": {
+      "indent": "6",
+      "linesBefore": "1",
+      "firstLineIndent": "8"
+    },
+    "TOC Page": {
+      "format": "SKIP"
+    },
+    "Volume TOC": {
+      "newPagesAfter": "1"
+    },
+    "TOC Volume Split": {
+      "align": "CENTERED",
+      "linesBefore": "2",
+      "keepWithNext": "true"
+    },
+    "T1-3": {
+      "skipNumberLines": "BOTH",
+      "indent": "2",
+      "firstLineIndent": "0",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T1-5": {
+      "skipNumberLines": "BOTH",
+      "indent": "4",
+      "firstLineIndent": "0",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T3-5": {
+      "skipNumberLines": "BOTH",
+      "indent": "4",
+      "firstLineIndent": "2",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T1-7": {
+      "skipNumberLines": "BOTH",
+      "indent": "6",
+      "firstLineIndent": "0",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T3-7": {
+      "skipNumberLines": "BOTH",
+      "indent": "6",
+      "firstLineIndent": "2",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T5-7": {
+      "skipNumberLines": "BOTH",
+      "indent": "6",
+      "firstLineIndent": "4",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T1-9": {
+      "skipNumberLines": "BOTH",
+      "indent": "8",
+      "firstLineIndent": "0",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T3-9": {
+      "skipNumberLines": "BOTH",
+      "indent": "8",
+      "firstLineIndent": "2",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T5-9": {
+      "skipNumberLines": "BOTH",
+      "indent": "8",
+      "firstLineIndent": "4",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T7-9": {
+      "skipNumberLines": "BOTH",
+      "indent": "8",
+      "firstLineIndent": "6",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T1-11": {
+      "skipNumberLines": "BOTH",
+      "indent": "10",
+      "firstLineIndent": "0",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T3-11": {
+      "skipNumberLines": "BOTH",
+      "indent": "10",
+      "firstLineIndent": "2",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T5-11": {
+      "skipNumberLines": "BOTH",
+      "indent": "10",
+      "firstLineIndent": "4",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T7-11": {
+      "skipNumberLines": "BOTH",
+      "indent": "10",
+      "firstLineIndent": "6",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T9-11": {
+      "skipNumberLines": "BOTH",
+      "indent": "10",
+      "firstLineIndent": "8",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T1-13": {
+      "skipNumberLines": "BOTH",
+      "indent": "12",
+      "firstLineIndent": "0",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T3-13": {
+      "skipNumberLines": "BOTH",
+      "indent": "12",
+      "firstLineIndent": "2",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T5-13": {
+      "skipNumberLines": "BOTH",
+      "indent": "12",
+      "firstLineIndent": "4",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T7-13": {
+      "skipNumberLines": "BOTH",
+      "indent": "12",
+      "firstLineIndent": "6",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T9-13": {
+      "skipNumberLines": "BOTH",
+      "indent": "12",
+      "firstLineIndent": "8",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T11-13": {
+      "skipNumberLines": "BOTH",
+      "indent": "12",
+      "firstLineIndent": "10",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T1-15": {
+      "skipNumberLines": "BOTH",
+      "indent": "14",
+      "firstLineIndent": "0",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T3-15": {
+      "skipNumberLines": "BOTH",
+      "indent": "14",
+      "firstLineIndent": "2",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T5-15": {
+      "skipNumberLines": "BOTH",
+      "indent": "14",
+      "firstLineIndent": "4",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T7-15": {
+      "skipNumberLines": "BOTH",
+      "indent": "14",
+      "firstLineIndent": "6",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T9-15": {
+      "skipNumberLines": "BOTH",
+      "indent": "14",
+      "firstLineIndent": "8",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T11-15": {
+      "skipNumberLines": "BOTH",
+      "indent": "14",
+      "firstLineIndent": "10",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T13-15": {
+      "skipNumberLines": "BOTH",
+      "indent": "14",
+      "firstLineIndent": "12",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T1-17": {
+      "skipNumberLines": "BOTH",
+      "indent": "16",
+      "firstLineIndent": "0",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T3-17": {
+      "skipNumberLines": "BOTH",
+      "indent": "16",
+      "firstLineIndent": "2",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T5-17": {
+      "skipNumberLines": "BOTH",
+      "indent": "16",
+      "firstLineIndent": "4",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T7-17": {
+      "skipNumberLines": "BOTH",
+      "indent": "16",
+      "firstLineIndent": "6",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T9-17": {
+      "skipNumberLines": "BOTH",
+      "indent": "16",
+      "firstLineIndent": "8",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T11-17": {
+      "skipNumberLines": "BOTH",
+      "indent": "16",
+      "firstLineIndent": "10",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T13-17": {
+      "skipNumberLines": "BOTH",
+      "indent": "16",
+      "firstLineIndent": "12",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "T15-17": {
+      "skipNumberLines": "BOTH",
+      "indent": "16",
+      "firstLineIndent": "14",
+      "format": "TOC",
+      "linesBefore": "1"
+    },
+    "TOC": {
+      "skipNumberLines": "BOTH",
+      "format": "TOC"
+    },
+    "Alphabetic Division": {
+      "align": "CENTERED",
+      "linesBefore": "1"
+    },
+    "Attribution": {
+      "indent": "4",
+      "firstLineIndent": "4",
+      "linesBefore": "1"
+    },
+    "Source Citation": {
+      "indent": "4",
+      "firstLineIndent": "6",
+      "linesBefore": "1",
+      "linesAfter": "2"
+    },
+    "Guide Word": {
+      "linesBefore": "1",
+      "guideWords": "true",
+      "skipNumberLines": "BOTTOM"
+    },
+    "Line Number": {
+      "lineNumber": "true",
+      "format": "PROSE",
+      "skipNumberLines": "BOTH"
+    },
+    "Note Separation Line": {
+      "indent": "0",
+      "linesBefore": "1",
+      "linesAfter": "1",
+      "firstLineIndent": "0",
+      "keepWithNext": "true"
+    },
+    "Note Separation Line No Blank": {
+      "indent": "0",
+      "firstLineIndent": "0",
+      "keepWithNext": "true"
+    },
+    "Prose": {
+      "format": "PROSE",
+      "skipNumberLines": "BOTH"
+    },
+    "Math": {
+      "format": "MATH"
+    },
+    "Page": {},
+    "Line Break": {
+      "linesBefore": "1"
+    },
+    "Image Placeholder": {},
+    "Table TN Heading": {},
+    "Double Spaced": {
+      "lineSpacing": "2"
+    }
+  },
   "requiredAddonStyles": [
     "BB Page Break First Paragraph",
     "BB Print Page Number",
     "BB Reference Page Number"
   ],
   "notes": [
-    "Preserve numeric style names exactly.",
-    "L-prefixed list and T-prefixed TOC families remain to be generated from the authoritative XML.",
-    "Friendly names are UI labels only and must never replace custom style names."
+    "Generated from the authoritative upstream BANA style definition XML and friendly-name properties.",
+    "Preserve exact style names in DOCX custom paragraph styles; friendly names are UI labels only.",
+    "Re-run tools/generate_style_catalog.py when updating the BrailleBlaster source version."
   ]
 }
