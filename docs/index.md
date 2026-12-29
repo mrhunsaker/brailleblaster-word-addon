@@ -37,6 +37,7 @@ The project is an implementation foundation, not a claim of production-ready end
 - **Authoring:** styles, page breaks, print-page markers, tables, equations, and Ribbon controls.
 - **Import contract:** how DOCX structures flow through Pandoc and BBX, including the boundaries of the tests.
 - **Development:** repository architecture, testing, CI, contribution rules, security reporting, and release criteria.
+- **Distribution:** [Automated Word release artifacts](automated-word-releases.md) describes tag-triggered .dotm and .docm packaging.
 
 ## Core interoperability rules
 
