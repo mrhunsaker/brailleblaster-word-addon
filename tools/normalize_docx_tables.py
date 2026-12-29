@@ -32,7 +32,12 @@ def blank_cell_like(cell: ET.Element) -> ET.Element:
     new_cell = ET.Element(qn("tc"))
     props = cell.find(qn("tcPr"))
     if props is not None:
-        new_cell.append(copy.deepcopy(props))
+        copied_props = copy.deepcopy(props)
+        # Generated cells take widths from the table grid, not the source cell.
+        width = copied_props.find(qn("tcW"))
+        if width is not None:
+            copied_props.remove(width)
+        new_cell.append(copied_props)
     ET.SubElement(new_cell, qn("p"))
     return new_cell
 
@@ -84,6 +89,12 @@ def normalize_xml(xml_bytes: bytes, part_name: str) -> tuple[bytes, list[dict[st
                         node = props.find(qn(tag))
                         if node is not None:
                             props.remove(node)
+                    if span > 1:
+                        # The original tcW describes the merged span. Once the
+                        # span is expanded, tblGrid supplies the per-cell widths.
+                        width = props.find(qn("tcW"))
+                        if width is not None:
+                            props.remove(width)
 
                 expanded.append(cell)
                 for _ in range(span - 1):
