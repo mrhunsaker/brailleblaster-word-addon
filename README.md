@@ -213,6 +213,27 @@ GitHub Actions checks the pinned catalog snapshot, executes the unit and DOCX/Pa
 
 A green CI run is not proof of live Word behavior, full BrailleBlaster post-processing, final braille pagination, or correct braille math translation. Those checks are required before production use.
 
+## Automated Word releases
+
+Use annotated release tags in the exact **vYYYY.MM.DD** format (for example, v2026.12.29). After the intended release commit is on main and CI is green, create and push the tag:
+
+~~~powershell
+git switch main
+git pull --ff-only origin main
+$tag = "v2026.12.29" # substitute the actual release date
+git tag -a $tag -m "BrailleBlaster Word Add-in $tag"
+git push origin $tag
+~~~
+
+The Windows GitHub Actions runner builds the macro-enabled .dotm authoring template and .docm starter document, embeds the approved compiled VBA project and RibbonX, generates the pink icon sidecar, and publishes a versioned ZIP, manifest, and SHA-256 checksums as a GitHub Release. Configure the one-time repository Actions secret WORD_VBA_PROJECT_B64 from a desktop-Word-tested vbaProject.bin; the workflow intentionally fails if it is missing. See [Automated Word release artifacts](docs/automated-word-releases.md) for the complete setup, secret configuration, tagging, monitoring, and download procedure.
+
+The generated .dotm remains a macro-enabled authoring shell, not yet a fully formatted BANA template. Full style formatting and live Word/BrailleBlaster validation remain release gates.
+
+
+A version tag such as v1.0.0 invokes the Windows release workflow, which packages a .dotm authoring template and .docm starter document with the current RibbonX and an approved compiled VBA project. It also publishes the pink icon sidecar, a combined ZIP, a manifest, and SHA-256 checksums. The one-time WORD_VBA_PROJECT_B64 Actions secret must be populated from a VBA project tested in desktop Word; the workflow deliberately fails rather than fabricate a compiled project. See [Automated Word release artifacts](docs/automated-word-releases.md).
+
+The generated template is currently a macro-enabled shell, not a fully formatted BANA template. Full style formatting and live Word/BrailleBlaster validation remain explicit release gates.
+
 ## Known limitations
 
 - No compiled `.dotm` or `.dotx` is committed.
