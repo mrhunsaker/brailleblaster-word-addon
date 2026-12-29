@@ -98,6 +98,14 @@ class AuthoringCatalogTests(unittest.TestCase):
             {"BB Page Break First Paragraph", "BB Print Page Number", "BB Reference Page Number"},
         )
 
+
+    def test_page_marker_vba_uses_literal_label_without_private_prefix(self):
+        vba = (ROOT / "vba/modules/RibbonCallbacks.bas").read_text(encoding="utf-8")
+        self.assertIn('markerText = Trim$(pageValue)', vba)
+        self.assertIn('BBIsValidPageLabel(p.Range.Text)', vba)
+        self.assertNotIn('[BB-PRINT-PAGE:', vba)
+        self.assertNotIn('[BB-REFERENCE-PAGE:', vba)
+
     def test_style_generator_parses_attributed_styles_and_keeps_addon_styles(self):
         with tempfile.TemporaryDirectory() as directory:
             temp = pathlib.Path(directory)
@@ -152,6 +160,18 @@ class TableNormalizationTests(unittest.TestCase):
         self.assertFalse(list(root.iter(qn("vMerge"))))
         self.assertTrue(any("merged heading" in (node.text or "") for node in root.iter(qn("t"))))
         self.assertGreaterEqual(len(report), 3)
+
+
+    def test_sparse_row_grid_before_and_after_are_expanded_even_without_cells(self):
+        xml = f"""<w:document xmlns:w="{qn('document')[1:].split('}')[0]}">
+          <w:body><w:tbl><w:tblGrid><w:gridCol/><w:gridCol/><w:gridCol/><w:gridCol/></w:tblGrid>
+            <w:tr><w:trPr><w:gridBefore w:val="2"/><w:gridAfter w:val="2"/></w:trPr></w:tr>
+            <w:tr><w:tc><w:p/></w:tc><w:tc><w:p/></w:tc><w:tc><w:p/></w:tc><w:tc><w:p/></w:tc></w:tr>
+          </w:tbl></w:body></w:document>"""
+        output, _ = normalize_xml(xml.encode("utf-8"), "word/document.xml")
+        root = ET.fromstring(output)
+        rows = root.findall(".//" + qn("tr"))
+        self.assertEqual([len(row.findall(qn("tc"))) for row in rows], [4, 4])
 
     def test_nested_tables_are_rejected(self):
         xml = f"""<w:document xmlns:w="{qn('document')[1:].split('}')[0]}">
