@@ -1,17 +1,20 @@
 # Style catalog generation
 
-The checked-in JSON is an initial bootstrap catalog. The authoritative catalog must be regenerated from these files in the BrailleBlaster source repository:
+`catalog/style-catalog.json` is a generated snapshot of the authoritative BrailleBlaster BANA style definitions. Its source commit is recorded in the JSON metadata. The current snapshot is pinned to:
 
-- `brailleblaster-core/src/main/dist/programData/utd/BANA.styleDefs.xml`
-- `brailleblaster-core/src/main/dist/programData/lang/bana-styles.properties`
+- Repository: `aphtech/brailleblaster`
+- Commit: `438c5dfbca274f9150196a5417b8286a4fbdb709`
+- Definitions: `brailleblaster-core/src/main/dist/programData/utd/BANA.styleDefs.xml`
+- Friendly names: `brailleblaster-core/src/main/dist/programData/lang/bana-styles.properties`
 
-Run:
+Run the generator with both source files from the same upstream commit:
 
 ```sh
 python tools/generate_style_catalog.py \
   --style-defs /path/to/BANA.styleDefs.xml \
   --friendly-names /path/to/bana-styles.properties \
+  --source-commit 438c5dfbca274f9150196a5417b8286a4fbdb709 \
   --output catalog/style-catalog.json
 ```
 
-The generator preserves the exact style names, captures plain numeric styles, discovers every prefixed numeric family from the XML (for example list/index/exercise/poetry/glossary families), and stores friendly names separately. It intentionally does not assume that only L- or T-prefixed families exist.
+The generator preserves exact DOCX style names, captures plain numeric styles, discovers prefixed numeric families from XML style names, and stores friendly names separately. It also retains the three add-in-specific paragraph styles. Do not regenerate from files taken from different upstream commits.
