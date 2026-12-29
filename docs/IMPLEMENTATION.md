@@ -38,7 +38,7 @@ Use Word's built-in equation editor to create native OMML equations. Do not use 
 
 ## Page breaks and page-number placement
 
-Use a real Word page break and apply `BB Page Break First Paragraph` to the next paragraph. Print/reference markers belong in the document body at the top of the corresponding print page, never solely in headers/footers. If a page starts with a page-number marker, it is the first page item; apply the continuation style to the first text paragraph after that marker.
+Use the Ribbon command with the cursor at the beginning of the paragraph that must start on the new page. It inserts a real Word page break, collapses the selection after the break, and applies `BB Page Break First Paragraph` to the following paragraph. Print/reference markers belong in the document body at the top of the corresponding print page, never solely in headers/footers. If a page starts with a page-number marker, it is the first page item; apply the continuation style to the first text paragraph after that marker. The add-in does not automatically convert or relocate Word `PAGE` fields from headers/footers: remove those fields and insert body markers with page values verified against the final paginated document. Recheck after edits because adding markers can change pagination.
 
 ## Next work
 
