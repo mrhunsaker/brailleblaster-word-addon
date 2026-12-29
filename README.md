@@ -11,7 +11,7 @@ This branch establishes a Windows-first VBA/Ribbon foundation:
 - Ribbon controls for numeric indent styles, pagination markers, table checks, and compatibility preflight.
 - Commands for inserting a real page break and marking the first paragraph after it; native Word page breaks are supported by BrailleBlaster's existing DOCX import pipeline.
 - Explicit print-page and reference-page authoring markers in the document body; these are not yet imported as BBX page numbers.
-- Table and math preflight checks, plus a Pandoc 3 OMML integration test for fractions, radicals, and superscripts.
+- Table and math preflight checks, plus Pandoc 3 OMML coverage for eight equation forms (fraction, radical, superscript, matrix, cases, integral, summation, and accented Greek) and BBX MathML writer integration.
 
 The repository contains reviewable source files, not compiled `.dotm` or `.dotx` files. See [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for assembly instructions and limitations, and [docs/BBX_LUA_INTEGRATION.md](docs/BBX_LUA_INTEGRATION.md) for the proposed page-number mapping into BrailleBlaster's existing BBX page-number types.
 
