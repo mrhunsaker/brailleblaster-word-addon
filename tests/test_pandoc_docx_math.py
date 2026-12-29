@@ -200,8 +200,8 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
     if customStyle == "BB Print Page Number"
       or customStyle == "BB Reference Page Number" then
       local value = removeGenericTags(s)
-      value = string.gsub(value, "^%\s+", "")
-      value = string.gsub(value, "%\s+$", "")
+      value = string.gsub(value, "^%s+", "")
+      value = string.gsub(value, "%s+$", "")
       if value == "" or string.match(value, "^[A-Za-z0-9%.%-]+$") == nil then
         error(customStyle .. " must contain one plain print-page label")
       end
