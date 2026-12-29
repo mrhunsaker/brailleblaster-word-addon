@@ -13,9 +13,7 @@ The custom writer is `brailleblaster-core/src/main/dist/programData/pandoc/lua/b
 | `BB Print Page Number` | A print-page indicator at the start of a print page | `<BLOCK bb:type="PAGE_NUM">value</BLOCK>` |
 | `BB Reference Page Number` | An alternate authoring style for a print-page number | `<BLOCK bb:type="PAGE_NUM">value</BLOCK>` |
 
-The mapping intentionally uses existing BBX types rather than inventing a new namespace or element. `BBX.BLOCK.PAGE_NUM` and `BBX.SPAN.PAGE_NUM` both exist in the current BBX model. The latter is already used for page-number spans in inline/TOC contexts, and the upgrader knows how to promote a default block containing only a page-number span to a page-number block.
-
-**Semantic distinction must be confirmed with the intended document examples before enabling this mapping.** If “reference page number” means a page number that is itself the print-page indicator rather than an inline/TOC reference, it should map to `BLOCK PAGE_NUM` as well. Do not silently conflate these meanings.
+Both authoring styles represent the same semantic object: an explicit print-page label. They therefore map to the existing `BBX.BLOCK.PAGE_NUM` type. `BBX.SPAN.PAGE_NUM` remains available for inline page-number references produced by other content; neither add-in style means a TOC/cross-reference token.
 
 ## DOCX authoring rules
 
@@ -31,25 +29,23 @@ The mapping intentionally uses existing BBX types rather than inventing a new na
 Add these branches inside the existing `Div(s, attr)` function, immediately after the existing `BB Page Break` and `BB Empty Paragraph` branches. Reuse the existing `getCustomStyle` helper. The page-number text must be extracted from the Pandoc-rendered block rather than copied from an untrusted attribute.
 
 ```lua
-    if customStyle == "BB Print Page Number" then
+    local function pageNumberBlock(s, styleName)
       local value = removeTags(s)
       value = string.gsub(value, "^%s+", "")
       value = string.gsub(value, "%s+$", "")
-      if value == "" then
-        error("BB Print Page Number must contain a page label")
+      -- Accept common print labels (12, xii, A-3); reject markup,
+      -- whitespace, and characters that could corrupt the BBX XML.
+      if value == "" or string.match(value, "^[A-Za-z0-9%.%-]+$") == nil then
+        error(styleName .. " must contain one plain print-page label")
       end
       return '<BLOCK bb:type="PAGE_NUM">' .. value .. '</BLOCK>'
     end
 
+    if customStyle == "BB Print Page Number" then
+      return pageNumberBlock(s, customStyle)
+    end
     if customStyle == "BB Reference Page Number" then
-      local value = removeTags(s)
-      value = string.gsub(value, "^%s+", "")
-      value = string.gsub(value, "%s+$", "")
-      if value == "" then
-        error("BB Reference Page Number must contain a page label")
-      end
-      return '<BLOCK bb:type="DEFAULT"><SPAN bb:type="PAGE_NUM">'
-        .. value .. '</SPAN></BLOCK>'
+      return pageNumberBlock(s, customStyle)
     end
 ```
 
@@ -59,8 +55,8 @@ This is a candidate patch, not yet a verified implementation. Before adopting it
 
 Run the actual BrailleBlaster Pandoc command, including the production `bbx.lua` and the same post-writer fixers. Assert the resulting XML, not only Pandoc JSON:
 
-- A print marker containing `12` produces exactly one `BLOCK bb:type="PAGE_NUM"` with text `12`.
-- Roman labels such as `xii` and compound labels such as `A-3` survive unchanged.
+- A marker in either style containing `12` produces exactly one `BLOCK bb:type="PAGE_NUM"` with text `12`.
+- Arabic, Roman, and compound labels such as `12`, `xii`, and `A-3` survive unchanged.
 - Both marker styles produce exactly one `BLOCK bb:type="PAGE_NUM"`.
 - Markers are removed from their original style wrappers; no literal authoring prefix or private-use marker remains.
 - Empty markers fail clearly instead of creating empty page-number nodes.
@@ -71,7 +67,7 @@ Run the actual BrailleBlaster Pandoc command, including the production `bbx.lua`
 
 ## Integration order
 
-1. Confirm the semantic distinction and representative DOCX samples.
+1. Confirm representative DOCX samples and accepted page-label formats.
 2. Add the custom-style branches to the personal build's `bbx.lua` (last-stage customization, as planned).
 3. Add the end-to-end fixtures and assertions to the personal BrailleBlaster build.
 4. Verify the imported BBX opens in BrailleBlaster, that page-number navigation/formatting recognizes the nodes, and that a save/reopen round trip preserves them.
