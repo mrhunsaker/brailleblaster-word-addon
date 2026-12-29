@@ -26,11 +26,11 @@ Both authoring styles represent the same semantic object: an explicit print-page
 
 ## Proposed `bbx.lua` implementation
 
-Add these branches inside the existing `Div(s, attr)` function, immediately after the existing `BB Page Break` and `BB Empty Paragraph` branches. Reuse the existing `getCustomStyle` helper. The page-number text must be extracted from the Pandoc-rendered block rather than copied from an untrusted attribute.
+Add this branch inside the existing `Div(s, attr)` function, immediately after the existing `BB Page Break` and `BB Empty Paragraph` branches. Reuse the existing `getCustomStyle` helper and `removeGenericTags` function. The page-number text must be extracted from the Pandoc-rendered block rather than copied from an untrusted attribute. The add-in CI now injects this candidate branch into a temporary copy of the pinned production writer and checks the resulting BBX XML; it does not modify the upstream writer.
 
 ```lua
     local function pageNumberBlock(s, styleName)
-      local value = removeTags(s)
+      local value = removeGenericTags(s)
       value = string.gsub(value, "^%s+", "")
       value = string.gsub(value, "%s+$", "")
       -- Accept common print labels (12, xii, A-3); reject markup,
