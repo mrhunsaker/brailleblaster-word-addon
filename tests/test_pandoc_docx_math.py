@@ -305,5 +305,38 @@ class BrailleBlasterBbxWriterTests(unittest.TestCase):
         self.assertNotIn("BB Print Page Number", etree.tostring(tree, encoding="unicode"))
         self.assertNotIn("BB Reference Page Number", etree.tostring(tree, encoding="unicode"))
 
+    def test_omml_equations_reach_bbx_writer_as_mathml(self):
+        import os
+        from lxml import etree
+
+        writer_path = Path(os.environ["BBX_LUA_PATH"])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "omml-fixture.docx"
+            output = root / "omml-fixture.bbx"
+            build_omml_fixture(source)
+            env = os.environ.copy()
+            env["PANDOCCMD"] = shutil.which("pandoc") or "pandoc"
+            result = subprocess.run(
+                [
+                    "pandoc", "-f", "docx+styles+empty_paragraphs",
+                    f"--to={writer_path}", f"--output={output}", str(source),
+                ],
+                check=True, capture_output=True, text=True, env=env,
+            )
+            self.assertTrue(output.exists(), result.stdout + result.stderr)
+            tree = etree.parse(str(output))
+
+        ns = {
+            "bb": "http://brailleblaster.org/ns/bb",
+            "m": "http://www.w3.org/1998/Math/MathML",
+        }
+        math_nodes = tree.xpath("//bb:INLINE[@bb:type='MATHML']", namespaces=ns)
+        self.assertEqual(len(math_nodes), 8, etree.tostring(tree, encoding="unicode"))
+        self.assertTrue(
+            all(node.xpath(".//m:math", namespaces=ns) for node in math_nodes),
+            "Every native OMML equation should become MathML in BBX",
+        )
+
 if __name__ == "__main__":
     unittest.main()
