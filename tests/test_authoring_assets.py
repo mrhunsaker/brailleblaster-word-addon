@@ -5,6 +5,12 @@ import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+import zipfile
+
+from docx import Document
+from docx.enum.style import WD_STYLE_TYPE
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn as docx_qn
 
 from tools.normalize_docx_tables import normalize_xml, qn
 
@@ -60,6 +66,30 @@ class AuthoringCatalogTests(unittest.TestCase):
             [semantic_map[index] for index in range(len(semantic_map))],
             catalog["semanticStyles"],
         )
+
+
+    def test_page_break_authoring_contract_emits_native_word_break(self):
+        document = Document()
+        if "BB Page Break First Paragraph" not in document.styles:
+            document.styles.add_style("BB Page Break First Paragraph", WD_STYLE_TYPE.PARAGRAPH)
+        document.add_paragraph("Before")
+        paragraph = document.add_paragraph("After")
+        paragraph.style = "BB Page Break First Paragraph"
+        run = paragraph.add_run()
+        page_break = OxmlElement("w:br")
+        page_break.set(docx_qn("w:type"), "page")
+        run._r.append(page_break)
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "page-break.docx"
+            document.save(path)
+            with zipfile.ZipFile(path) as package:
+                xml = package.read("word/document.xml")
+        root = ET.fromstring(xml)
+        breaks = root.findall(".//" + qn("br"))
+        self.assertEqual(len(breaks), 1)
+        self.assertEqual(breaks[0].get(qn("type")), "page")
+        styles = root.findall(".//" + qn("pStyle"))
+        self.assertTrue(any(item.get(qn("val")) == "BBPageBreakFirstParagraph" for item in styles))
 
     def test_explicit_page_marker_styles_are_declared(self):
         catalog = json.loads((ROOT / "catalog/style-catalog.json").read_text(encoding="utf-8"))
