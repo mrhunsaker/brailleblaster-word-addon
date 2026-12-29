@@ -136,12 +136,14 @@ class PandocTableNormalizationTests(unittest.TestCase):
 @unittest.skipUnless(shutil.which("pandoc") and Document is not None,
                      "Pandoc 3 and python-docx are required for DOCX style integration tests")
 class PandocCustomStyleTests(unittest.TestCase):
-    def test_page_marker_styles_survive_as_div_custom_style_attributes(self):
+    def test_print_page_marker_styles_and_labels_survive_as_divs(self):
         doc = Document()
-        for style_name, label in (
+        examples = (
             ("BB Print Page Number", "12"),
+            ("BB Print Page Number", "A-3"),
             ("BB Reference Page Number", "xii"),
-        ):
+        )
+        for style_name, label in examples:
             if style_name not in doc.styles:
                 doc.styles.add_style(style_name, 1)  # WD_STYLE_TYPE.PARAGRAPH
             paragraph = doc.add_paragraph(label)
@@ -156,18 +158,20 @@ class PandocCustomStyleTests(unittest.TestCase):
             )
             ast = json.loads(result.stdout)
 
-        markers = {}
+        markers = []
         for block in ast["blocks"]:
             if block.get("t") != "Div":
                 continue
             attributes, children = block["c"]
             custom_style = dict(attributes[2]).get("custom-style")
             if custom_style in {"BB Print Page Number", "BB Reference Page Number"}:
-                markers[custom_style] = children
+                paragraph_text = "".join(
+                    inline["c"] for child in children if child.get("t") == "Para"
+                    for inline in child["c"] if inline.get("t") == "Str"
+                )
+                markers.append((custom_style, paragraph_text))
 
-        self.assertEqual(set(markers), {"BB Print Page Number", "BB Reference Page Number"})
-        self.assertEqual(markers["BB Print Page Number"][0]["c"][0]["c"], "12")
-        self.assertEqual(markers["BB Reference Page Number"][0]["c"][0]["c"], "xii")
+        self.assertEqual(markers, list(examples))
 
 if __name__ == "__main__":
     unittest.main()
